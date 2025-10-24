@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Title, Text, TextInput, Button, SegmentedButtons } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { Title, Text, TextInput, Button } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AuthContext } from '../context/AuthContext';
 
@@ -14,21 +14,8 @@ const ProfileScreen = () => {
   const [yearsOfService, setYearsOfService] = useState('');
   const [serviceType, setServiceType] = useState('');
 
-  const serviceOptions = [
-    { value: 'Army', label: 'Army' },
-    { value: 'Navy', label: 'Navy' },
-    { value: 'Air Force', label: 'Air Force' },
-    { value: 'Marines', label: 'Marines' },
-    { value: 'Coast Guard', label: 'Coast Guard' },
-    { value: 'Space Force', label: 'Space Force' },
-  ];
-
-  const genderOptions = [
-    { value: 'Male', label: 'Male' },
-    { value: 'Female', label: 'Female' },
-    { value: 'Other', label: 'Other' },
-    { value: 'Prefer not to say', label: 'Prefer not to say' },
-  ];
+  const serviceOptions = ['Army', 'Navy', 'Air Force', 'Marines', 'Coast Guard', 'Space Force'];
+  const genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
 
   useEffect(() => {
     loadProfile();
@@ -62,7 +49,6 @@ const ProfileScreen = () => {
       }
     } catch (error) {
       console.error('Error loading profile:', error);
-      Alert.alert('Error', 'Failed to load profile');
     } finally {
       setLoading(false);
     }
@@ -135,19 +121,10 @@ const ProfileScreen = () => {
             onChangeText={setName}
             mode="outlined"
             style={styles.input}
-            theme={{
-              colors: {
-                primary: '#DC2626',
-                text: '#FFFFFF',
-                placeholder: '#999',
-                background: '#1A1A1A',
-                surface: '#1A1A1A',
-              }
-            }}
             outlineColor="#2A2A2A"
             activeOutlineColor="#DC2626"
             textColor="#FFFFFF"
-            placeholderTextColor="#999"
+            theme={{ colors: { background: '#1A1A1A' } }}
           />
 
           <TextInput
@@ -157,64 +134,57 @@ const ProfileScreen = () => {
             mode="outlined"
             keyboardType="numeric"
             style={styles.input}
-            theme={{
-              colors: {
-                primary: '#DC2626',
-                text: '#FFFFFF',
-                placeholder: '#999',
-                background: '#1A1A1A',
-                surface: '#1A1A1A',
-              }
-            }}
             outlineColor="#2A2A2A"
             activeOutlineColor="#DC2626"
             textColor="#FFFFFF"
-            placeholderTextColor="#999"
+            theme={{ colors: { background: '#1A1A1A' } }}
           />
 
           <Text style={styles.fieldLabel}>Gender</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.optionsScroll}>
+          <View style={styles.optionsContainer}>
             {genderOptions.map(option => (
-              <Button
-                key={option.value}
-                mode={gender === option.value ? 'contained' : 'outlined'}
-                onPress={() => setGender(option.value)}
+              <TouchableOpacity
+                key={option}
                 style={[
                   styles.optionButton,
-                  gender === option.value && styles.optionButtonSelected
+                  gender === option && styles.optionButtonSelected
                 ]}
-                buttonColor={gender === option.value ? '#DC2626' : 'transparent'}
-                textColor={gender === option.value ? '#FFFFFF' : '#999'}
-                contentStyle={styles.optionButtonContent}
+                onPress={() => setGender(option)}
               >
-                {option.label}
-              </Button>
+                <Text style={[
+                  styles.optionText,
+                  gender === option && styles.optionTextSelected
+                ]}>
+                  {option}
+                </Text>
+              </TouchableOpacity>
             ))}
-          </ScrollView>
+          </View>
         </View>
 
         <View style={styles.formSection}>
           <Text style={styles.sectionTitle}>Military Service</Text>
 
           <Text style={styles.fieldLabel}>Branch of Service</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.optionsScroll}>
+          <View style={styles.optionsContainer}>
             {serviceOptions.map(option => (
-              <Button
-                key={option.value}
-                mode={serviceType === option.value ? 'contained' : 'outlined'}
-                onPress={() => setServiceType(option.value)}
+              <TouchableOpacity
+                key={option}
                 style={[
                   styles.optionButton,
-                  serviceType === option.value && styles.optionButtonSelected
+                  serviceType === option && styles.optionButtonSelected
                 ]}
-                buttonColor={serviceType === option.value ? '#DC2626' : 'transparent'}
-                textColor={serviceType === option.value ? '#FFFFFF' : '#999'}
-                contentStyle={styles.optionButtonContent}
+                onPress={() => setServiceType(option)}
               >
-                {option.label}
-              </Button>
+                <Text style={[
+                  styles.optionText,
+                  serviceType === option && styles.optionTextSelected
+                ]}>
+                  {option}
+                </Text>
+              </TouchableOpacity>
             ))}
-          </ScrollView>
+          </View>
 
           <TextInput
             label="Years of Service"
@@ -223,19 +193,10 @@ const ProfileScreen = () => {
             mode="outlined"
             keyboardType="numeric"
             style={styles.input}
-            theme={{
-              colors: {
-                primary: '#DC2626',
-                text: '#FFFFFF',
-                placeholder: '#999',
-                background: '#1A1A1A',
-                surface: '#1A1A1A',
-              }
-            }}
             outlineColor="#2A2A2A"
             activeOutlineColor="#DC2626"
             textColor="#FFFFFF"
-            placeholderTextColor="#999"
+            theme={{ colors: { background: '#1A1A1A' } }}
           />
         </View>
 
@@ -301,21 +262,34 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 14,
     color: '#CCC',
-    marginBottom: 8,
+    marginBottom: 12,
     fontWeight: '600',
   },
-  optionsScroll: {
+  optionsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     marginBottom: 16,
+    gap: 8,
   },
   optionButton: {
-    marginRight: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
     borderColor: '#2A2A2A',
   },
   optionButtonSelected: {
+    backgroundColor: '#DC2626',
     borderColor: '#DC2626',
   },
-  optionButtonContent: {
-    paddingHorizontal: 8,
+  optionText: {
+    fontSize: 13,
+    color: '#999',
+    fontWeight: '600',
+  },
+  optionTextSelected: {
+    color: '#FFFFFF',
   },
   saveButton: {
     marginTop: 8,
