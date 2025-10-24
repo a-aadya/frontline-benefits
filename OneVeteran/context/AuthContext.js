@@ -3,23 +3,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const AuthContext = createContext();
 
-// Get the API URL based on the environment
+// Backend API URL - construct from current location
 const getApiUrl = () => {
-  // In development, use localhost for the backend API (port 3001)
   if (typeof window !== 'undefined' && window.location) {
-    const hostname = window.location.hostname;
-    // If we're in Replit, construct the API URL from the current hostname
-    if (hostname.includes('replit')) {
-      const replitDomain = hostname.replace('-5000', '-3001');
-      return `https://${replitDomain}`;
-    }
-    // For local development
-    return `http://${hostname}:3001`;
+    const { protocol, hostname } = window.location;
+    // Replit uses the same domain but different port
+    const url = `${protocol}//${hostname}:3001`;
+    console.log('🔗 API URL:', url);
+    return url;
   }
   return 'http://localhost:3001';
 };
 
 const API_URL = getApiUrl();
+console.log('✅ AuthContext initialized with API URL:', API_URL);
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);

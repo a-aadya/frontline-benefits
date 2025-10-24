@@ -19,9 +19,10 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
 
     try {
-      console.log('Logging in to:', `${apiUrl}/api/auth/login`);
+      const loginUrl = `${apiUrl}/api/auth/login`;
+      console.log('🔐 Attempting login to:', loginUrl);
       
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
+      const response = await fetch(loginUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -29,7 +30,9 @@ const LoginScreen = ({ navigation }) => {
         body: JSON.stringify({ email, password }),
       });
 
+      console.log('📡 Response status:', response.status);
       const data = await response.json();
+      console.log('📦 Response data:', data);
 
       if (!response.ok) {
         alert(data.error || 'Login failed');
@@ -43,8 +46,10 @@ const LoginScreen = ({ navigation }) => {
       await login(data.user, data.token);
       
     } catch (error) {
-      console.error('Login error:', error);
-      alert('Network error. Please check your connection and try again.');
+      console.error('❌ Login error details:', error);
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      alert(`Network error: ${error.message}\n\nAPI URL: ${apiUrl}\n\nPlease check the console for details.`);
       setLoading(false);
     }
   };
