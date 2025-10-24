@@ -2,7 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Provider as PaperProvider } from 'react-native-paper';
+import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
 
 import QuestionnaireScreen from './screens/QuestionnaireScreen';
@@ -14,12 +14,22 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const theme = {
+  ...MD3LightTheme,
   colors: {
-    primary: '#1E3A8A',
-    accent: '#B91C1C',
-    background: '#F5F5F5',
+    ...MD3LightTheme.colors,
+    primary: '#0F172A',
+    primaryContainer: '#1E293B',
+    secondary: '#DC2626',
+    secondaryContainer: '#FEE2E2',
+    tertiary: '#B91C1C',
+    background: '#F8FAFC',
     surface: '#FFFFFF',
-    text: '#333333',
+    surfaceVariant: '#F1F5F9',
+    onPrimary: '#FFFFFF',
+    onSecondary: '#FFFFFF',
+    onSurface: '#0F172A',
+    onSurfaceVariant: '#64748B',
+    outline: '#E2E8F0',
   },
 };
 
@@ -28,7 +38,7 @@ function HomeStack() {
     <Stack.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: '#1E3A8A',
+          backgroundColor: '#0F172A',
         },
         headerTintColor: '#FFFFFF',
         headerTitleStyle: {
@@ -67,11 +77,11 @@ function MainTabs() {
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#1E3A8A',
-        tabBarInactiveTintColor: '#666666',
+        tabBarActiveTintColor: '#DC2626',
+        tabBarInactiveTintColor: '#64748B',
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
-          borderTopColor: '#E0E0E0',
+          borderTopColor: '#E2E8F0',
           height: 60,
           paddingBottom: 8,
           paddingTop: 8,
@@ -81,7 +91,7 @@ function MainTabs() {
           fontWeight: '600',
         },
         headerStyle: {
-          backgroundColor: '#1E3A8A',
+          backgroundColor: '#0F172A',
         },
         headerTintColor: '#FFFFFF',
         headerTitleStyle: {
