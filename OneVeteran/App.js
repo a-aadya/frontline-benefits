@@ -4,12 +4,18 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 
+import { AuthProvider, useAuth } from './context/AuthContext';
+import LoginScreen from './screens/LoginScreen';
+import SignupScreen from './screens/SignupScreen';
 import InformationScreen from './screens/InformationScreen';
 import ServicesScreen from './screens/ServicesScreen';
 import ResultsScreen from './screens/ResultsScreen';
 import MapScreen from './screens/MapScreen';
 import BookmarksScreen from './screens/BookmarksScreen';
+import BenefitsScreen from './screens/BenefitsScreen';
+import CommunityScreen from './screens/CommunityScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -34,7 +40,34 @@ const theme = {
   },
 };
 
-function HomeStack() {
+function AuthStack() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#0F172A',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
+        options={{ title: 'Sign In' }}
+      />
+      <Stack.Screen
+        name="Signup"
+        component={SignupScreen}
+        options={{ title: 'Create Account' }}
+      />
+    </Stack.Navigator>
+  );
+}
+
+function ResourcesStack() {
   return (
     <Stack.Navigator
       screenOptions={{
@@ -50,17 +83,17 @@ function HomeStack() {
       <Stack.Screen
         name="Information"
         component={InformationScreen}
-        options={{ title: 'Step 1: Your Information' }}
+        options={{ title: 'Find Resources' }}
       />
       <Stack.Screen
         name="Services"
         component={ServicesScreen}
-        options={{ title: 'Step 2: Select Services' }}
+        options={{ title: 'Select Services' }}
       />
       <Stack.Screen
         name="Results"
         component={ResultsScreen}
-        options={{ title: 'Step 3: Your Resources' }}
+        options={{ title: 'Resources Near You' }}
       />
     </Stack.Navigator>
   );
@@ -73,8 +106,12 @@ function MainTabs() {
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
 
-          if (route.name === 'Home') {
-            iconName = focused ? 'home' : 'home-outline';
+          if (route.name === 'Find') {
+            iconName = focused ? 'search' : 'search-outline';
+          } else if (route.name === 'Benefits') {
+            iconName = focused ? 'gift' : 'gift-outline';
+          } else if (route.name === 'Community') {
+            iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
           } else if (route.name === 'Map') {
             iconName = focused ? 'map' : 'map-outline';
           } else if (route.name === 'Saved') {
@@ -93,7 +130,7 @@ function MainTabs() {
           paddingTop: 8,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: '600',
         },
         headerStyle: {
@@ -106,30 +143,73 @@ function MainTabs() {
       })}
     >
       <Tab.Screen
-        name="Home"
-        component={HomeStack}
-        options={{ headerShown: false }}
+        name="Find"
+        component={ResourcesStack}
+        options={{ headerShown: false, title: 'Find Resources' }}
+      />
+      <Tab.Screen
+        name="Benefits"
+        component={BenefitsScreen}
+        options={{ title: 'Benefits' }}
+      />
+      <Tab.Screen
+        name="Community"
+        component={CommunityScreen}
+        options={{ title: 'Community' }}
       />
       <Tab.Screen
         name="Map"
         component={MapScreen}
-        options={{ title: 'Find Facilities' }}
+        options={{ title: 'Map View' }}
       />
       <Tab.Screen
         name="Saved"
         component={BookmarksScreen}
-        options={{ title: 'Saved Resources' }}
+        options={{ title: 'Saved' }}
       />
     </Tab.Navigator>
+  );
+}
+
+function AppNavigator() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#DC2626" />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {!isAuthenticated ? (
+          <Stack.Screen name="Auth" component={AuthStack} />
+        ) : (
+          <Stack.Screen name="MainApp" component={MainTabs} />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
 export default function App() {
   return (
     <PaperProvider theme={theme}>
-      <NavigationContainer>
-        <MainTabs />
-      </NavigationContainer>
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
     </PaperProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+  },
+});

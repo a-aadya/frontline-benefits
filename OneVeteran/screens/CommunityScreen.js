@@ -1,0 +1,443 @@
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { Title, Text, TextInput, Button, Card, Avatar, IconButton, Surface, Chip } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const CommunityScreen = () => {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState('');
+  const [likedMessages, setLikedMessages] = useState([]);
+
+  // Sample community posts for MVP (in production, these would come from backend)
+  const sampleMessages = [
+    {
+      id: '1',
+      username: 'MarineVet82',
+      message: 'Just wanted to share that I finally got my disability claim approved after 8 months. Don\'t give up if you\'re waiting!',
+      timestamp: '2 hours ago',
+      likes: 45,
+    },
+    {
+      id: '2',
+      username: 'ArmyStrong',
+      message: 'Does anyone know about good job training programs in Texas? Looking to transition into tech.',
+      timestamp: '4 hours ago',
+      likes: 12,
+    },
+    {
+      id: '3',
+      username: 'NavyChief',
+      message: 'The Home Depot military discount saved me hundreds on my home renovation. Highly recommend checking out the benefits section!',
+      timestamp: '6 hours ago',
+      likes: 28,
+    },
+    {
+      id: '4',
+      username: 'AirForceVet',
+      message: 'Just enrolled in college using my GI Bill benefits. The process was easier than I thought. Happy to answer questions!',
+      timestamp: '8 hours ago',
+      likes: 34,
+    },
+    {
+      id: '5',
+      username: 'GuardReserve',
+      message: 'Looking for recommendations for VA hospitals in California. Moving to San Diego area next month.',
+      timestamp: '10 hours ago',
+      likes: 19,
+    },
+    {
+      id: '6',
+      username: 'VeteranDad',
+      message: 'Thank you all for the support and advice over the years. This community has been invaluable during my transition.',
+      timestamp: '12 hours ago',
+      likes: 67,
+    },
+  ];
+
+  useEffect(() => {
+    loadCurrentUser();
+    loadMessages();
+    loadLikes();
+  }, []);
+
+  const loadCurrentUser = async () => {
+    try {
+      const userData = await AsyncStorage.getItem('currentUser');
+      if (userData) {
+        setCurrentUser(JSON.parse(userData));
+      }
+    } catch (error) {
+      console.error('Error loading user:', error);
+    }
+  };
+
+  const loadMessages = async () => {
+    try {
+      const savedMessages = await AsyncStorage.getItem('communityMessages');
+      const userMessages = savedMessages ? JSON.parse(savedMessages) : [];
+      
+      // Combine user messages with sample messages
+      setMessages([...userMessages, ...sampleMessages]);
+    } catch (error) {
+      console.error('Error loading messages:', error);
+      setMessages(sampleMessages);
+    }
+  };
+
+  const loadLikes = async () => {
+    try {
+      const likes = await AsyncStorage.getItem('messageLikes');
+      if (likes) {
+        setLikedMessages(JSON.parse(likes));
+      }
+    } catch (error) {
+      console.error('Error loading likes:', error);
+    }
+  };
+
+  const handlePostMessage = async () => {
+    if (!newMessage.trim()) {
+      return;
+    }
+
+    if (!currentUser) {
+      alert('Please log in to post messages');
+      return;
+    }
+
+    const message = {
+      id: Date.now().toString(),
+      username: currentUser.username,
+      message: newMessage.trim(),
+      timestamp: 'Just now',
+      likes: 0,
+      isUserPost: true,
+    };
+
+    try {
+      const savedMessages = await AsyncStorage.getItem('communityMessages');
+      const userMessages = savedMessages ? JSON.parse(savedMessages) : [];
+      userMessages.unshift(message);
+      await AsyncStorage.setItem('communityMessages', JSON.stringify(userMessages));
+      
+      setMessages([message, ...messages]);
+      setNewMessage('');
+    } catch (error) {
+      console.error('Error posting message:', error);
+      alert('Failed to post message');
+    }
+  };
+
+  const handleLike = async (messageId) => {
+    try {
+      let newLikes;
+      if (likedMessages.includes(messageId)) {
+        newLikes = likedMessages.filter(id => id !== messageId);
+      } else {
+        newLikes = [...likedMessages, messageId];
+      }
+      await AsyncStorage.setItem('messageLikes', JSON.stringify(newLikes));
+      setLikedMessages(newLikes);
+    } catch (error) {
+      console.error('Error liking message:', error);
+    }
+  };
+
+  const getInitials = (username) => {
+    return username.substring(0, 2).toUpperCase();
+  };
+
+  const renderMessage = ({ item }) => (
+    <Card style={[styles.messageCard, item.isUserPost && styles.userMessageCard]} elevation={2}>
+      <Card.Content>
+        <View style={styles.messageHeader}>
+          <View style={styles.userInfo}>
+            <Avatar.Text 
+              size={40} 
+              label={getInitials(item.username)}
+              style={styles.avatar}
+            />
+            <View style={styles.userDetails}>
+              <Text style={styles.username}>
+                {item.username}
+                {item.isUserPost && <Text style={styles.youBadge}> (You)</Text>}
+              </Text>
+              <Text style={styles.timestamp}>{item.timestamp}</Text>
+            </View>
+          </View>
+        </View>
+
+        <Text style={styles.messageText}>{item.message}</Text>
+
+        <View style={styles.messageFooter}>
+          <IconButton
+            icon={likedMessages.includes(item.id) ? 'heart' : 'heart-outline'}
+            iconColor={likedMessages.includes(item.id) ? '#DC2626' : '#64748B'}
+            size={20}
+            onPress={() => handleLike(item.id)}
+          />
+          <Text style={styles.likesCount}>
+            {item.likes + (likedMessages.includes(item.id) && !item.isUserPost ? 1 : 0)}
+          </Text>
+        </View>
+      </Card.Content>
+    </Card>
+  );
+
+  return (
+    <KeyboardAvoidingView 
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={90}
+    >
+      <LinearGradient
+        colors={['#0F172A', '#1E293B', '#334155']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
+        <Title style={styles.headerTitle}>Community Forum</Title>
+        <Text style={styles.tagline}>Connect with fellow veterans</Text>
+
+        <Surface style={styles.statsCard} elevation={3}>
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{messages.length}</Text>
+              <Text style={styles.statLabel}>Posts</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>5,200+</Text>
+              <Text style={styles.statLabel}>Members</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>Active</Text>
+              <Text style={styles.statLabel}>24/7</Text>
+            </View>
+          </View>
+        </Surface>
+      </LinearGradient>
+
+      <FlatList
+        data={messages}
+        renderItem={renderMessage}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <Surface style={styles.infoCard} elevation={1}>
+            <Text style={styles.infoIcon}>💬</Text>
+            <Text style={styles.infoText}>
+              Share experiences, ask questions, and support fellow veterans
+            </Text>
+          </Surface>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyIcon}>💬</Text>
+            <Text style={styles.emptyText}>No messages yet</Text>
+            <Text style={styles.emptySubtext}>Be the first to start a conversation!</Text>
+          </View>
+        }
+      />
+
+      <View style={styles.inputContainer}>
+        <TextInput
+          value={newMessage}
+          onChangeText={setNewMessage}
+          placeholder={currentUser ? "Share with the community..." : "Log in to post"}
+          mode="outlined"
+          multiline
+          numberOfLines={2}
+          style={styles.messageInput}
+          outlineColor="#E2E8F0"
+          activeOutlineColor="#DC2626"
+          disabled={!currentUser}
+        />
+        <Button
+          mode="contained"
+          onPress={handlePostMessage}
+          style={styles.postButton}
+          icon="send"
+          disabled={!newMessage.trim() || !currentUser}
+        >
+          Post
+        </Button>
+      </View>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+  },
+  header: {
+    padding: 20,
+    paddingTop: 20,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  tagline: {
+    fontSize: 14,
+    color: '#F1F5F9',
+    marginBottom: 16,
+  },
+  statsCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.98)',
+    borderRadius: 16,
+    padding: 16,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#DC2626',
+  },
+  statLabel: {
+    fontSize: 11,
+    color: '#64748B',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: '#E2E8F0',
+  },
+  infoCard: {
+    backgroundColor: '#FEF2F2',
+    borderRadius: 12,
+    padding: 14,
+    margin: 16,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  infoIcon: {
+    fontSize: 20,
+    marginRight: 10,
+  },
+  infoText: {
+    fontSize: 12,
+    color: '#64748B',
+    flex: 1,
+  },
+  listContent: {
+    paddingBottom: 20,
+  },
+  messageCard: {
+    marginHorizontal: 16,
+    marginVertical: 6,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+  },
+  userMessageCard: {
+    backgroundColor: '#FEF2F2',
+    borderLeftWidth: 3,
+    borderLeftColor: '#DC2626',
+  },
+  messageHeader: {
+    marginBottom: 12,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatar: {
+    backgroundColor: '#DC2626',
+    marginRight: 12,
+  },
+  userDetails: {
+    flex: 1,
+  },
+  username: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  youBadge: {
+    fontSize: 12,
+    color: '#DC2626',
+    fontWeight: '600',
+  },
+  timestamp: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  messageText: {
+    fontSize: 14,
+    color: '#334155',
+    lineHeight: 22,
+  },
+  messageFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  likesCount: {
+    fontSize: 14,
+    color: '#64748B',
+    marginLeft: -8,
+  },
+  inputContainer: {
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-end',
+  },
+  messageInput: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    maxHeight: 100,
+  },
+  postButton: {
+    backgroundColor: '#DC2626',
+    borderRadius: 10,
+  },
+  emptyContainer: {
+    padding: 40,
+    alignItems: 'center',
+    marginTop: 40,
+  },
+  emptyIcon: {
+    fontSize: 64,
+    marginBottom: 16,
+  },
+  emptyText: {
+    fontSize: 18,
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 8,
+    fontWeight: '600',
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+  },
+});
+
+export default CommunityScreen;
