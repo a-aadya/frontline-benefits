@@ -5,7 +5,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
 
-import QuestionnaireScreen from './screens/QuestionnaireScreen';
+import InformationScreen from './screens/InformationScreen';
+import ServicesScreen from './screens/ServicesScreen';
 import ResultsScreen from './screens/ResultsScreen';
 import MapScreen from './screens/MapScreen';
 import BookmarksScreen from './screens/BookmarksScreen';
@@ -47,14 +48,19 @@ function HomeStack() {
       }}
     >
       <Stack.Screen
-        name="Questionnaire"
-        component={QuestionnaireScreen}
-        options={{ title: 'OneVeteran' }}
+        name="Information"
+        component={InformationScreen}
+        options={{ title: 'Step 1: Your Information' }}
+      />
+      <Stack.Screen
+        name="Services"
+        component={ServicesScreen}
+        options={{ title: 'Step 2: Select Services' }}
       />
       <Stack.Screen
         name="Results"
         component={ResultsScreen}
-        options={{ title: 'Resources' }}
+        options={{ title: 'Step 3: Your Resources' }}
       />
     </Stack.Navigator>
   );
