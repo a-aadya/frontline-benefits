@@ -115,7 +115,7 @@ const SignupScreen = ({ navigation }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <LinearGradient
-          colors={['#0F172A', '#1E293B', '#334155']}
+          colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
@@ -133,7 +133,7 @@ const SignupScreen = ({ navigation }) => {
         </LinearGradient>
 
         <View style={styles.content}>
-          <Card style={styles.signupCard} elevation={4}>
+          <Card style={styles.signupCard} elevation={8}>
             <Card.Content>
               <Text style={styles.cardTitle}>Create Your Account</Text>
 
@@ -143,10 +143,13 @@ const SignupScreen = ({ navigation }) => {
                 onChangeText={(text) => setFormData({...formData, veteranId: text})}
                 style={styles.input}
                 mode="outlined"
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="card-account-details" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="card-account-details" color="#DC2626" />}
                 placeholder="Enter your VA ID number (optional)"
+                placeholderTextColor="#666"
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
               <HelperText type="info" style={styles.helperText}>
                 Optional - helps verify veteran status
@@ -159,9 +162,11 @@ const SignupScreen = ({ navigation }) => {
                 style={styles.input}
                 mode="outlined"
                 autoCapitalize="none"
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="account" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="account" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
 
               <TextInput
@@ -172,9 +177,11 @@ const SignupScreen = ({ navigation }) => {
                 mode="outlined"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="email" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="email" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
 
               <View style={styles.nameRow}>
@@ -184,8 +191,10 @@ const SignupScreen = ({ navigation }) => {
                   onChangeText={(text) => setFormData({...formData, firstName: text})}
                   style={[styles.input, styles.halfInput]}
                   mode="outlined"
-                  outlineColor="#E2E8F0"
+                  outlineColor="#333"
                   activeOutlineColor="#DC2626"
+                  textColor="#FFFFFF"
+                  theme={{ colors: { onSurfaceVariant: '#999' } }}
                 />
                 <TextInput
                   label="Last Name"
@@ -193,8 +202,10 @@ const SignupScreen = ({ navigation }) => {
                   onChangeText={(text) => setFormData({...formData, lastName: text})}
                   style={[styles.input, styles.halfInput]}
                   mode="outlined"
-                  outlineColor="#E2E8F0"
+                  outlineColor="#333"
                   activeOutlineColor="#DC2626"
+                  textColor="#FFFFFF"
+                  theme={{ colors: { onSurfaceVariant: '#999' } }}
                 />
               </View>
 
@@ -205,9 +216,11 @@ const SignupScreen = ({ navigation }) => {
                 style={styles.input}
                 mode="outlined"
                 secureTextEntry
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="lock" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="lock" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
               <HelperText type="info" style={styles.helperText}>
                 Minimum 6 characters
@@ -220,9 +233,11 @@ const SignupScreen = ({ navigation }) => {
                 style={styles.input}
                 mode="outlined"
                 secureTextEntry
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="lock-check" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="lock-check" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
 
               <Button
@@ -233,7 +248,6 @@ const SignupScreen = ({ navigation }) => {
                 labelStyle={styles.buttonLabel}
                 loading={loading}
                 disabled={loading}
-                elevation={2}
               >
                 Create Account
               </Button>
@@ -251,7 +265,7 @@ const SignupScreen = ({ navigation }) => {
             </Card.Content>
           </Card>
 
-          <Surface style={styles.infoCard} elevation={2}>
+          <Surface style={styles.infoCard} elevation={4}>
             <Text style={styles.infoIcon}>🔒</Text>
             <Text style={styles.infoText}>
               Your information is secure and will only be used to verify your veteran status
@@ -266,7 +280,7 @@ const SignupScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   scrollContent: {
     flexGrow: 1,
@@ -274,32 +288,32 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 30,
+    paddingVertical: 35,
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
   },
   logoContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 20,
     borderWidth: 2,
-    borderColor: 'rgba(220, 38, 38, 0.3)',
+    borderColor: 'rgba(220, 38, 38, 0.5)',
   },
   logo: {
     width: 240,
     height: 70,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginBottom: 8,
   },
   tagline: {
-    fontSize: 14,
-    color: '#F1F5F9',
+    fontSize: 15,
+    color: '#E5E5E5',
     textAlign: 'center',
   },
   content: {
@@ -307,20 +321,22 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   signupCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    marginBottom: 16,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 20,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#FFFFFF',
     marginBottom: 20,
     textAlign: 'center',
   },
   input: {
     marginBottom: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0A0A0A',
   },
   halfInput: {
     flex: 1,
@@ -333,17 +349,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginBottom: 12,
     marginTop: -4,
+    color: '#999',
   },
   signupButton: {
     backgroundColor: '#DC2626',
     borderRadius: 12,
     marginTop: 16,
+    elevation: 4,
   },
   buttonContent: {
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   buttonLabel: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: 'bold',
   },
   loginPrompt: {
@@ -354,7 +372,7 @@ const styles = StyleSheet.create({
   },
   loginText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#999',
   },
   loginLink: {
     fontSize: 14,
@@ -362,19 +380,21 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   infoCard: {
-    backgroundColor: '#FEF2F2',
-    borderRadius: 12,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 14,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   infoIcon: {
-    fontSize: 20,
+    fontSize: 22,
     marginRight: 12,
   },
   infoText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    color: '#999',
     flex: 1,
   },
 });

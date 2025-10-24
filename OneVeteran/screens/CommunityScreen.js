@@ -193,7 +193,7 @@ const CommunityScreen = () => {
       keyboardVerticalOffset={90}
     >
       <LinearGradient
-        colors={['#0F172A', '#1E293B', '#334155']}
+        colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -253,9 +253,12 @@ const CommunityScreen = () => {
           multiline
           numberOfLines={2}
           style={styles.messageInput}
-          outlineColor="#E2E8F0"
+          outlineColor="#333"
           activeOutlineColor="#DC2626"
+          textColor="#FFFFFF"
+          placeholderTextColor="#666"
           disabled={!currentUser}
+          theme={{ colors: { onSurfaceVariant: '#999' } }}
         />
         <Button
           mode="contained"
@@ -274,30 +277,32 @@ const CommunityScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   header: {
     padding: 20,
     paddingTop: 20,
     paddingBottom: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   tagline: {
-    fontSize: 14,
-    color: '#F1F5F9',
-    marginBottom: 16,
+    fontSize: 15,
+    color: '#E5E5E5',
+    marginBottom: 18,
   },
   statsCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.98)',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.95)',
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   statsRow: {
     flexDirection: 'row',
@@ -309,29 +314,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statNumber: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#DC2626',
   },
   statLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#333',
   },
   infoCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#1A1A1A',
     borderRadius: 12,
     padding: 14,
     margin: 16,
     marginBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   infoIcon: {
     fontSize: 20,
@@ -339,7 +346,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#999',
     flex: 1,
   },
   listContent: {
@@ -348,11 +355,13 @@ const styles = StyleSheet.create({
   messageCard: {
     marginHorizontal: 16,
     marginVertical: 6,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   userMessageCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#1A0A0A',
     borderLeftWidth: 3,
     borderLeftColor: '#DC2626',
   },
@@ -373,7 +382,7 @@ const styles = StyleSheet.create({
   username: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#FFFFFF',
   },
   youBadge: {
     fontSize: 12,
@@ -382,11 +391,11 @@ const styles = StyleSheet.create({
   },
   timestamp: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#999',
   },
   messageText: {
     fontSize: 14,
-    color: '#334155',
+    color: '#CCC',
     lineHeight: 22,
   },
   messageFooter: {
@@ -396,21 +405,21 @@ const styles = StyleSheet.create({
   },
   likesCount: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#999',
     marginLeft: -8,
   },
   inputContainer: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#2A2A2A',
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-end',
   },
   messageInput: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0A0A0A',
     maxHeight: 100,
   },
   postButton: {
@@ -428,7 +437,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    color: '#333',
+    color: '#CCC',
     textAlign: 'center',
     marginBottom: 8,
     fontWeight: '600',

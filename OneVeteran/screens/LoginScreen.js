@@ -18,17 +18,17 @@ const LoginScreen = ({ navigation }) => {
     }
 
     setLoading(true);
-    
+
     try {
-      // Get stored users
+      // Get users from storage
       const usersData = await AsyncStorage.getItem('users');
       const users = usersData ? JSON.parse(usersData) : [];
-      
-      // Find user
+
+      // Find user by email
       const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
       
       if (!user) {
-        alert('No account found with this email. Please sign up first.');
+        alert('No account found with this email');
         setLoading(false);
         return;
       }
@@ -57,7 +57,7 @@ const LoginScreen = ({ navigation }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <LinearGradient
-          colors={['#0F172A', '#1E293B', '#334155']}
+          colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
@@ -75,10 +75,10 @@ const LoginScreen = ({ navigation }) => {
         </LinearGradient>
 
         <View style={styles.content}>
-          <Card style={styles.loginCard} elevation={4}>
+          <Card style={styles.loginCard} elevation={8}>
             <Card.Content>
               <Text style={styles.cardTitle}>Login to Your Account</Text>
-              
+
               <TextInput
                 label="Email"
                 value={email}
@@ -87,9 +87,11 @@ const LoginScreen = ({ navigation }) => {
                 mode="outlined"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="email" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="email" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
 
               <TextInput
@@ -99,9 +101,11 @@ const LoginScreen = ({ navigation }) => {
                 style={styles.input}
                 mode="outlined"
                 secureTextEntry
-                outlineColor="#E2E8F0"
+                outlineColor="#333"
                 activeOutlineColor="#DC2626"
-                left={<TextInput.Icon icon="lock" />}
+                textColor="#FFFFFF"
+                left={<TextInput.Icon icon="lock" color="#DC2626" />}
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
               />
 
               <Button
@@ -112,7 +116,6 @@ const LoginScreen = ({ navigation }) => {
                 labelStyle={styles.buttonLabel}
                 loading={loading}
                 disabled={loading}
-                elevation={2}
               >
                 Sign In
               </Button>
@@ -130,10 +133,10 @@ const LoginScreen = ({ navigation }) => {
             </Card.Content>
           </Card>
 
-          <Surface style={styles.infoCard} elevation={2}>
-            <Text style={styles.infoIcon}>ℹ️</Text>
+          <Surface style={styles.infoCard} elevation={4}>
+            <Text style={styles.infoIcon}>🛡️</Text>
             <Text style={styles.infoText}>
-              OneVeteran is a secure platform exclusively for U.S. military veterans
+              Your data is encrypted and secure
             </Text>
           </Surface>
         </View>
@@ -145,29 +148,30 @@ const LoginScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: 40,
   },
   header: {
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
   },
   logoContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 20,
-    padding: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    borderRadius: 24,
+    padding: 18,
     marginBottom: 20,
     borderWidth: 2,
-    borderColor: 'rgba(220, 38, 38, 0.3)',
+    borderColor: 'rgba(220, 38, 38, 0.5)',
   },
   logo: {
-    width: 280,
-    height: 80,
+    width: 240,
+    height: 70,
   },
   headerTitle: {
     fontSize: 32,
@@ -177,51 +181,53 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 15,
-    color: '#F1F5F9',
+    color: '#E5E5E5',
     textAlign: 'center',
   },
   content: {
     flex: 1,
     padding: 20,
-    justifyContent: 'center',
   },
   loginCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 20,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#0F172A',
-    marginBottom: 20,
+    color: '#FFFFFF',
+    marginBottom: 24,
     textAlign: 'center',
   },
   input: {
     marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0A0A0A',
   },
   loginButton: {
     backgroundColor: '#DC2626',
     borderRadius: 12,
     marginTop: 8,
+    elevation: 4,
   },
   buttonContent: {
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   buttonLabel: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: 'bold',
   },
   signupPrompt: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 20,
   },
   signupText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#999',
   },
   signupLink: {
     fontSize: 14,
@@ -229,19 +235,21 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   infoCard: {
-    backgroundColor: '#FEF2F2',
-    borderRadius: 12,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 14,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   infoIcon: {
-    fontSize: 20,
+    fontSize: 22,
     marginRight: 12,
   },
   infoText: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#999',
     flex: 1,
   },
 });

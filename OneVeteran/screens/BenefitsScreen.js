@@ -276,7 +276,7 @@ const BenefitsScreen = () => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#0F172A', '#1E293B', '#334155']}
+        colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -356,31 +356,33 @@ const BenefitsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   header: {
     padding: 20,
     paddingTop: 20,
     paddingBottom: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   tagline: {
-    fontSize: 14,
-    color: '#F1F5F9',
-    marginBottom: 16,
+    fontSize: 15,
+    color: '#E5E5E5',
+    marginBottom: 18,
   },
   statsCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.98)',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.95)',
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   statsRow: {
     flexDirection: 'row',
@@ -392,34 +394,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statNumber: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: '#DC2626',
   },
   statLabel: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 11,
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#333',
   },
   searchBar: {
     marginBottom: 0,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   searchInput: {
     fontSize: 15,
+    color: '#FFFFFF',
   },
   filterScroll: {
     maxHeight: 60,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0A0A0A',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#2A2A2A',
   },
   filterContent: {
     paddingHorizontal: 16,
@@ -428,9 +433,9 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     marginRight: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#1A1A1A',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#333',
   },
   filterChipSelected: {
     backgroundColor: '#DC2626',
@@ -438,7 +443,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 13,
-    color: '#475569',
+    color: '#999',
     fontWeight: '600',
   },
   filterChipTextSelected: {
@@ -455,8 +460,10 @@ const styles = StyleSheet.create({
   benefitCard: {
     marginHorizontal: 16,
     marginVertical: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -476,7 +483,7 @@ const styles = StyleSheet.create({
   benefitTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#FFFFFF',
     flex: 1,
   },
   providerRow: {
@@ -491,7 +498,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   discountChip: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#2A0A0A',
   },
   discountText: {
     fontSize: 12,
@@ -500,7 +507,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#475569',
+    color: '#CCC',
     marginBottom: 12,
     lineHeight: 20,
   },
@@ -515,10 +522,10 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#999',
   },
   requirementsBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#0A0A0A',
     padding: 12,
     borderRadius: 8,
     borderLeftWidth: 3,
@@ -526,14 +533,14 @@ const styles = StyleSheet.create({
   },
   requirementsLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
     marginBottom: 4,
   },
   requirementsText: {
     fontSize: 13,
-    color: '#334155',
+    color: '#CCC',
   },
   actions: {
     paddingHorizontal: 12,
@@ -559,7 +566,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    color: '#333',
+    color: '#CCC',
     textAlign: 'center',
     marginBottom: 8,
     fontWeight: '600',
