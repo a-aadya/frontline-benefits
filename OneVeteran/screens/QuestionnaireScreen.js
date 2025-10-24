@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { TextInput, Button, Checkbox, Title, Text, Surface } from 'react-native-paper';
+import { TextInput, Button, Checkbox, Title, Text, Surface, Card, ProgressBar, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import CrisisButton from '../components/CrisisButton';
 
@@ -17,12 +17,12 @@ const QuestionnaireScreen = ({ navigation }) => {
   });
 
   const categories = [
-    { key: 'healthcare', label: 'Healthcare', icon: '🏥' },
-    { key: 'housing', label: 'Housing', icon: '🏠' },
-    { key: 'job_training', label: 'Job Training / Employment', icon: '💼' },
-    { key: 'education', label: 'Education', icon: '🎓' },
-    { key: 'mental_health', label: 'Mental Health', icon: '🧠' },
-    { key: 'financial', label: 'Financial / Debt Support', icon: '💰' },
+    { key: 'healthcare', label: 'Healthcare', icon: '🏥', description: 'Medical services & treatment' },
+    { key: 'housing', label: 'Housing', icon: '🏠', description: 'Shelter & housing assistance' },
+    { key: 'job_training', label: 'Employment', icon: '💼', description: 'Job training & placement' },
+    { key: 'education', label: 'Education', icon: '🎓', description: 'Educational benefits & programs' },
+    { key: 'mental_health', label: 'Mental Health', icon: '🧠', description: 'Counseling & support services' },
+    { key: 'financial', label: 'Financial', icon: '💰', description: 'Financial aid & debt support' },
   ];
 
   const handleToggleNeed = (key) => {
@@ -47,86 +47,164 @@ const QuestionnaireScreen = ({ navigation }) => {
     });
   };
 
+  const getProgress = () => {
+    const selectedCount = Object.values(selectedNeeds).filter(Boolean).length;
+    const hasLocation = location.trim() !== '';
+    const total = hasLocation ? selectedCount + 1 : selectedCount;
+    return total / 7;
+  };
+
+  const selectedCount = Object.values(selectedNeeds).filter(Boolean).length;
+
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['#1E3A8A', '#2563EB']}
+          colors={['#1E3A8A', '#2563EB', '#3B82F6']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
         >
           <Text style={styles.headerIcon}>🇺🇸</Text>
           <Title style={styles.headerTitle}>OneVeteran</Title>
-          <Text style={styles.tagline}>Find help. Faster.</Text>
+          <Text style={styles.tagline}>Connecting Veterans to Resources</Text>
+          
+          <Surface style={styles.progressCard} elevation={2}>
+            <Text style={styles.progressLabel}>Setup Progress</Text>
+            <ProgressBar 
+              progress={getProgress()} 
+              color="#10B981" 
+              style={styles.progressBar}
+            />
+            <Text style={styles.progressText}>
+              {selectedCount > 0 ? `${selectedCount} service${selectedCount !== 1 ? 's' : ''} selected` : 'Get started below'}
+            </Text>
+          </Surface>
         </LinearGradient>
 
-        <Title style={styles.title}>How can we help you today?</Title>
-
-        <TextInput
-          label="Name (Optional)"
-          value={name}
-          onChangeText={setName}
-          style={styles.input}
-          mode="outlined"
-          outlineColor="#CBD5E1"
-          activeOutlineColor="#1E3A8A"
-          left={<TextInput.Icon icon="account" />}
-        />
-
-        <TextInput
-          label="Location (City or ZIP Code)"
-          value={location}
-          onChangeText={setLocation}
-          style={styles.input}
-          mode="outlined"
-          placeholder="e.g., Los Angeles, CA or 90001"
-          outlineColor="#CBD5E1"
-          activeOutlineColor="#1E3A8A"
-          left={<TextInput.Icon icon="map-marker" />}
-        />
-
-        <Text style={styles.sectionTitle}>Select Areas of Need:</Text>
-
-        <Surface style={styles.categoriesContainer} elevation={1}>
-          {categories.map((category) => (
-            <View 
-              key={category.key} 
-              style={[
-                styles.checkboxRow,
-                selectedNeeds[category.key] && styles.checkboxRowSelected
-              ]}
-            >
-              <Text style={styles.categoryIcon}>{category.icon}</Text>
-              <Checkbox
-                status={selectedNeeds[category.key] ? 'checked' : 'unchecked'}
-                onPress={() => handleToggleNeed(category.key)}
-                color="#1E3A8A"
-              />
-              <Text 
-                style={styles.checkboxLabel} 
-                onPress={() => handleToggleNeed(category.key)}
-              >
-                {category.label}
-              </Text>
+        <View style={styles.content}>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionNumber}>1</Text>
+              <Text style={styles.sectionTitle}>Your Information</Text>
             </View>
-          ))}
-        </Surface>
+            
+            <Card style={styles.inputCard} elevation={2}>
+              <Card.Content>
+                <TextInput
+                  label="Name (Optional)"
+                  value={name}
+                  onChangeText={setName}
+                  style={styles.input}
+                  mode="outlined"
+                  outlineColor="#E2E8F0"
+                  activeOutlineColor="#1E3A8A"
+                  left={<TextInput.Icon icon="account" />}
+                  dense
+                />
 
-        <Button
-          mode="contained"
-          onPress={handleFindResources}
-          style={styles.button}
-          contentStyle={styles.buttonContent}
-          labelStyle={styles.buttonLabel}
-          icon="magnify"
-        >
-          Find Resources
-        </Button>
+                <TextInput
+                  label="Location (City or ZIP)"
+                  value={location}
+                  onChangeText={setLocation}
+                  style={styles.input}
+                  mode="outlined"
+                  placeholder="e.g., Los Angeles or 90001"
+                  outlineColor="#E2E8F0"
+                  activeOutlineColor="#1E3A8A"
+                  left={<TextInput.Icon icon="map-marker" />}
+                  dense
+                />
+              </Card.Content>
+            </Card>
+          </View>
 
-        <Text style={styles.footerText}>
-          All services are free and confidential for U.S. veterans
-        </Text>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionNumber}>2</Text>
+              <Text style={styles.sectionTitle}>Select Services You Need</Text>
+            </View>
+            
+            <Text style={styles.sectionSubtitle}>
+              Choose all that apply - we'll find the best resources for you
+            </Text>
+
+            <View style={styles.categoriesGrid}>
+              {categories.map((category) => (
+                <Card 
+                  key={category.key}
+                  style={[
+                    styles.categoryCard,
+                    selectedNeeds[category.key] && styles.categoryCardSelected
+                  ]}
+                  onPress={() => handleToggleNeed(category.key)}
+                  elevation={selectedNeeds[category.key] ? 4 : 1}
+                >
+                  <Card.Content style={styles.categoryContent}>
+                    <View style={styles.categoryHeader}>
+                      <Text style={styles.categoryIcon}>{category.icon}</Text>
+                      <Checkbox
+                        status={selectedNeeds[category.key] ? 'checked' : 'unchecked'}
+                        onPress={() => handleToggleNeed(category.key)}
+                        color="#1E3A8A"
+                      />
+                    </View>
+                    <Text 
+                      style={[
+                        styles.categoryLabel,
+                        selectedNeeds[category.key] && styles.categoryLabelSelected
+                      ]}
+                    >
+                      {category.label}
+                    </Text>
+                    <Text style={styles.categoryDescription}>
+                      {category.description}
+                    </Text>
+                  </Card.Content>
+                </Card>
+              ))}
+            </View>
+          </View>
+
+          <Surface style={styles.summaryCard} elevation={3}>
+            <View style={styles.summaryRow}>
+              <View>
+                <Text style={styles.summaryLabel}>Ready to find resources?</Text>
+                <Text style={styles.summaryText}>
+                  {selectedCount} service{selectedCount !== 1 ? 's' : ''} selected
+                  {location && ` • ${location}`}
+                </Text>
+              </View>
+              <Chip 
+                icon="check-circle" 
+                style={styles.summaryChip}
+                textStyle={styles.summaryChipText}
+              >
+                {selectedCount}
+              </Chip>
+            </View>
+          </Surface>
+
+          <Button
+            mode="contained"
+            onPress={handleFindResources}
+            style={styles.button}
+            contentStyle={styles.buttonContent}
+            labelStyle={styles.buttonLabel}
+            icon="magnify"
+            elevation={4}
+            disabled={selectedCount === 0}
+          >
+            Find {selectedCount > 0 ? `${selectedCount} ` : ''}Resource{selectedCount !== 1 ? 's' : ''}
+          </Button>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerIcon}>🔒</Text>
+            <Text style={styles.footerText}>
+              All services are free and confidential for U.S. veterans
+            </Text>
+          </View>
+        </View>
       </ScrollView>
       <CrisisButton />
     </View>
@@ -136,112 +214,215 @@ const QuestionnaireScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F8FAFC',
   },
   scrollContent: {
     paddingBottom: 100,
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 16,
-    marginBottom: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+    marginBottom: 0,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
   headerIcon: {
-    fontSize: 48,
-    marginBottom: 8,
+    fontSize: 52,
+    marginBottom: 10,
   },
   headerTitle: {
-    fontSize: 36,
+    fontSize: 38,
     fontWeight: 'bold',
     color: '#FFFFFF',
+    letterSpacing: 0.5,
   },
   tagline: {
-    fontSize: 18,
-    color: '#FEE2E2',
-    fontStyle: 'italic',
+    fontSize: 16,
+    color: '#DBEAFE',
     fontWeight: '500',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1E3A8A',
     marginBottom: 20,
-    marginHorizontal: 16,
+  },
+  progressCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 16,
+    padding: 16,
+    width: '100%',
+    marginTop: 12,
+  },
+  progressLabel: {
+    fontSize: 13,
+    color: '#64748B',
+    fontWeight: '600',
+    marginBottom: 8,
+    textTransform: 'uppercase',
+  },
+  progressBar: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#E2E8F0',
+  },
+  progressText: {
+    fontSize: 12,
+    color: '#475569',
+    marginTop: 8,
     textAlign: 'center',
   },
-  input: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+  content: {
+    padding: 20,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E3A8A',
-    marginTop: 8,
-    marginBottom: 12,
-    marginHorizontal: 16,
+  section: {
+    marginBottom: 28,
   },
-  categoriesContainer: {
-    marginHorizontal: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 8,
-  },
-  checkboxRow: {
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    marginBottom: 4,
+    marginBottom: 12,
   },
-  checkboxRowSelected: {
-    backgroundColor: '#EFF6FF',
-  },
-  categoryIcon: {
-    fontSize: 24,
-    marginRight: 8,
-  },
-  checkboxLabel: {
+  sectionNumber: {
+    width: 32,
+    height: 32,
+    backgroundColor: '#1E3A8A',
+    color: '#FFFFFF',
     fontSize: 16,
-    color: '#333',
-    marginLeft: 8,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    lineHeight: 32,
+    borderRadius: 16,
+    marginRight: 12,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1E293B',
     flex: 1,
   },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#64748B',
+    marginBottom: 16,
+    marginLeft: 44,
+  },
+  inputCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    marginLeft: 44,
+  },
+  input: {
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  categoriesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginLeft: 44,
+  },
+  categoryCard: {
+    width: '47%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+  },
+  categoryCardSelected: {
+    borderColor: '#1E3A8A',
+    backgroundColor: '#EFF6FF',
+  },
+  categoryContent: {
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  categoryIcon: {
+    fontSize: 32,
+  },
+  categoryLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#334155',
+    marginBottom: 4,
+  },
+  categoryLabelSelected: {
+    color: '#1E3A8A',
+  },
+  categoryDescription: {
+    fontSize: 11,
+    color: '#64748B',
+    lineHeight: 15,
+  },
+  summaryCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#475569',
+    marginBottom: 4,
+  },
+  summaryText: {
+    fontSize: 13,
+    color: '#64748B',
+  },
+  summaryChip: {
+    backgroundColor: '#DBEAFE',
+  },
+  summaryChipText: {
+    color: '#1E40AF',
+    fontWeight: '700',
+  },
   button: {
-    marginHorizontal: 16,
-    marginTop: 24,
     backgroundColor: '#1E3A8A',
-    borderRadius: 12,
+    borderRadius: 14,
     shadowColor: '#1E3A8A',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowRadius: 12,
+    elevation: 8,
   },
   buttonContent: {
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   buttonLabel: {
     fontSize: 18,
     fontWeight: 'bold',
   },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 24,
+    padding: 16,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 12,
+  },
+  footerIcon: {
+    fontSize: 16,
+    marginRight: 8,
+  },
   footerText: {
-    fontSize: 13,
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 20,
-    marginHorizontal: 32,
-    fontStyle: 'italic',
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '500',
+    flex: 1,
   },
 });
 

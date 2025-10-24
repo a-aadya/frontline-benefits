@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
-import { Title, Text, Chip } from 'react-native-paper';
+import { View, FlatList, StyleSheet, ActivityIndicator, ScrollView, Animated, TouchableOpacity } from 'react-native';
+import { Title, Text, Chip, Searchbar, SegmentedButtons, Surface, Divider } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import ResourceCard from '../components/ResourceCard';
@@ -11,14 +11,33 @@ import { geocodeLocation, sortResourcesByDistance } from '../utils/geocoding';
 const ResultsScreen = ({ route, navigation }) => {
   const { selectedCategories, location, userName } = route.params || {};
   const [filteredResources, setFilteredResources] = useState([]);
+  const [displayedResources, setDisplayedResources] = useState([]);
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [userCoords, setUserCoords] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState('all');
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [nearestResource, setNearestResource] = useState(null);
+
+  const categories = [
+    { key: 'all', label: 'All', icon: '📋' },
+    { key: 'healthcare', label: 'Healthcare', icon: '🏥' },
+    { key: 'housing', label: 'Housing', icon: '🏠' },
+    { key: 'job_training', label: 'Employment', icon: '💼' },
+    { key: 'education', label: 'Education', icon: '🎓' },
+    { key: 'mental_health', label: 'Mental Health', icon: '🧠' },
+    { key: 'financial', label: 'Financial', icon: '💰' },
+  ];
 
   useEffect(() => {
     loadBookmarks();
     filterAndSortResources();
   }, [selectedCategories, location]);
+
+  useEffect(() => {
+    applySearchAndFilter();
+  }, [searchQuery, selectedFilter, viewMode, filteredResources]);
 
   const loadBookmarks = async () => {
     try {
@@ -63,6 +82,9 @@ const ResultsScreen = ({ route, navigation }) => {
         });
         
         setFilteredResources(locationFiltered);
+        if (locationFiltered.length > 0 && locationFiltered[0].distance < 999999) {
+          setNearestResource(locationFiltered[0]);
+        }
       } else {
         const locationFiltered = filtered.filter((resource) => {
           const locationLower = location.toLowerCase();
@@ -82,6 +104,31 @@ const ResultsScreen = ({ route, navigation }) => {
     }
 
     setIsLoading(false);
+  };
+
+  const applySearchAndFilter = () => {
+    let results = [...filteredResources];
+
+    if (selectedFilter !== 'all') {
+      results = results.filter(r => r.category === selectedFilter);
+    }
+
+    if (searchQuery.trim() !== '') {
+      const query = searchQuery.toLowerCase();
+      results = results.filter(resource => 
+        resource.name.toLowerCase().includes(query) ||
+        resource.description.toLowerCase().includes(query) ||
+        resource.location.toLowerCase().includes(query)
+      );
+    }
+
+    if (viewMode === 'nearby') {
+      results = results.filter(r => r.distance && r.distance < 50);
+    } else if (viewMode === 'bookmarked') {
+      results = results.filter(r => bookmarkedIds.includes(r.id));
+    }
+
+    setDisplayedResources(results);
   };
 
   const handleBookmark = async (resource) => {
@@ -104,6 +151,11 @@ const ResultsScreen = ({ route, navigation }) => {
     }
   };
 
+  const getCategoryCount = (category) => {
+    if (category === 'all') return filteredResources.length;
+    return filteredResources.filter(r => r.category === category).length;
+  };
+
   const renderResource = ({ item }) => (
     <ResourceCard
       resource={item}
@@ -115,32 +167,83 @@ const ResultsScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#1E3A8A', '#2563EB']}
+        colors={['#1E3A8A', '#2563EB', '#3B82F6']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
       >
         {userName && <Text style={styles.greeting}>Hello, {userName}! 👋</Text>}
-        <Title style={styles.title}>Available Resources</Title>
-        <View style={styles.statsRow}>
-          <Chip
-            icon="check-circle"
-            style={styles.chip}
-            textStyle={styles.chipText}
-          >
-            {filteredResources.length} found
-          </Chip>
-          {userCoords && (
-            <Chip
-              icon="map-marker"
-              style={styles.chip}
-              textStyle={styles.chipText}
-            >
-              Sorted by distance
-            </Chip>
-          )}
-        </View>
+        <Title style={styles.title}>Resources Dashboard</Title>
+
+        <Surface style={styles.statsCard} elevation={2}>
+          <View style={styles.statsGrid}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{filteredResources.length}</Text>
+              <Text style={styles.statLabel}>Resources</Text>
+            </View>
+            <Divider style={styles.verticalDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{bookmarkedIds.length}</Text>
+              <Text style={styles.statLabel}>Saved</Text>
+            </View>
+            <Divider style={styles.verticalDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>
+                {nearestResource ? `${nearestResource.distance}mi` : 'N/A'}
+              </Text>
+              <Text style={styles.statLabel}>Nearest</Text>
+            </View>
+          </View>
+        </Surface>
+
+        <Searchbar
+          placeholder="Search resources..."
+          onChangeText={setSearchQuery}
+          value={searchQuery}
+          style={styles.searchBar}
+          iconColor="#1E3A8A"
+          inputStyle={styles.searchInput}
+          elevation={2}
+        />
+
+        <SegmentedButtons
+          value={viewMode}
+          onValueChange={setViewMode}
+          buttons={[
+            { value: 'all', label: 'All', icon: 'view-grid' },
+            { value: 'nearby', label: 'Nearby', icon: 'map-marker' },
+            { value: 'bookmarked', label: 'Saved', icon: 'heart' },
+          ]}
+          style={styles.segmentedButtons}
+          theme={{ colors: { secondaryContainer: '#FFFFFF' } }}
+        />
       </LinearGradient>
+
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        style={styles.filterScroll}
+        contentContainerStyle={styles.filterContent}
+      >
+        {categories.map((cat) => (
+          <Chip
+            key={cat.key}
+            selected={selectedFilter === cat.key}
+            onPress={() => setSelectedFilter(cat.key)}
+            style={[
+              styles.filterChip,
+              selectedFilter === cat.key && styles.filterChipSelected
+            ]}
+            textStyle={[
+              styles.filterChipText,
+              selectedFilter === cat.key && styles.filterChipTextSelected
+            ]}
+            icon={() => <Text style={styles.chipIcon}>{cat.icon}</Text>}
+          >
+            {cat.label} ({getCategoryCount(cat.key)})
+          </Chip>
+        ))}
+      </ScrollView>
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
@@ -149,18 +252,19 @@ const ResultsScreen = ({ route, navigation }) => {
         </View>
       ) : (
         <FlatList
-          data={filteredResources}
+          data={displayedResources}
           renderItem={renderResource}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyIcon}>🔍</Text>
               <Text style={styles.emptyText}>
-                No resources found matching your criteria
+                No resources found
               </Text>
               <Text style={styles.emptySubtext}>
-                Try adjusting your search or location
+                Try adjusting your filters or search query
               </Text>
             </View>
           }
@@ -174,41 +278,108 @@ const ResultsScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1F5F9',
   },
   header: {
     padding: 20,
     paddingTop: 28,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
   greeting: {
     fontSize: 16,
     color: '#FFFFFF',
     marginBottom: 4,
     opacity: 0.95,
+    fontWeight: '500',
   },
   title: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 12,
+    marginBottom: 16,
   },
-  statsRow: {
+  statsCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+  },
+  statsGrid: {
     flexDirection: 'row',
-    gap: 8,
+    justifyContent: 'space-around',
+    alignItems: 'center',
   },
-  chip: {
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1E3A8A',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  verticalDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: '#E2E8F0',
+  },
+  searchBar: {
+    marginBottom: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  searchInput: {
+    fontSize: 15,
+  },
+  segmentedButtons: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
-  chipText: {
+  filterScroll: {
+    maxHeight: 60,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+  },
+  filterContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  filterChip: {
+    marginRight: 8,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  filterChipSelected: {
+    backgroundColor: '#1E3A8A',
+    borderColor: '#1E3A8A',
+  },
+  filterChipText: {
+    fontSize: 13,
+    color: '#475569',
+    fontWeight: '600',
+  },
+  filterChipTextSelected: {
     color: '#FFFFFF',
-    fontSize: 12,
+  },
+  chipIcon: {
+    fontSize: 16,
+    marginRight: 4,
   },
   listContent: {
     paddingVertical: 12,
