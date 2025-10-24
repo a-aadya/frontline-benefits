@@ -73,11 +73,11 @@ const ResourceCard = ({ resource, onBookmark, isBookmarked }) => {
 
   const getCategoryTextColor = (category) => {
     const colors = {
-      healthcare: '#B91C1C',
+      healthcare: '#DC2626',
       housing: '#1E40AF',
       job_training: '#92400E',
       education: '#3730A3',
-      mental_health: '#9F1239',
+      mental_health: '#DC2626',
       financial: '#065F46',
     };
     return colors[category] || '#374151';
@@ -110,9 +110,9 @@ const ResourceCard = ({ resource, onBookmark, isBookmarked }) => {
 
   return (
     <Card style={styles.card} elevation={4}>
-      <View style={[styles.statusBar, { backgroundColor: isOpen ? '#10B981' : '#EF4444' }]} />
+      <View style={[styles.statusBar, { backgroundColor: isOpen ? '#10B981' : '#DC2626' }]} />
       <View style={styles.statusBadgeContainer}>
-        <View style={[styles.statusBadge, { backgroundColor: isOpen ? '#10B981' : '#EF4444' }]}>
+        <View style={[styles.statusBadge, { backgroundColor: isOpen ? '#10B981' : '#DC2626' }]}>
           <Text style={styles.statusText}>{getStatus()}</Text>
         </View>
       </View>
@@ -146,7 +146,7 @@ const ResourceCard = ({ resource, onBookmark, isBookmarked }) => {
           </View>
           <IconButton
             icon={isBookmarked ? 'heart' : 'heart-outline'}
-            iconColor={isBookmarked ? '#B91C1C' : '#999'}
+            iconColor={isBookmarked ? '#DC2626' : '#999'}
             size={26}
             onPress={() => onBookmark(resource)}
             style={styles.bookmarkButton}
@@ -216,7 +216,7 @@ const ResourceCard = ({ resource, onBookmark, isBookmarked }) => {
           <IconButton
             icon={expanded ? 'chevron-up' : 'chevron-down'}
             size={20}
-            iconColor="#1E3A8A"
+            iconColor="#0F172A"
             style={styles.expandIcon}
           />
         </TouchableOpacity>
@@ -268,9 +268,9 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    shadowColor: '#1E3A8A',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.15,
     shadowRadius: 10,
     overflow: 'hidden',
   },
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1E3A8A',
+    color: '#0F172A',
     flex: 1,
     lineHeight: 24,
   },
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   distanceChip: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#F1F5F9',
     height: 26,
   },
   distanceChipText: {
     fontSize: 11,
-    color: '#1E40AF',
+    color: '#0F172A',
     fontWeight: '700',
   },
   bookmarkButton: {
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   expandButtonText: {
     fontSize: 13,
-    color: '#1E3A8A',
+    color: '#0F172A',
     fontWeight: '600',
   },
   expandIcon: {
@@ -437,12 +437,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   callButton: {
-    backgroundColor: '#1E3A8A',
+    backgroundColor: '#DC2626',
     borderRadius: 10,
     flex: 1,
   },
   websiteButton: {
-    borderColor: '#1E3A8A',
+    borderColor: '#0F172A',
     borderRadius: 10,
     borderWidth: 2,
     flex: 1,
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   websiteButtonLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1E3A8A',
+    color: '#0F172A',
   },
   directionsButtonLabel: {
     fontSize: 13,

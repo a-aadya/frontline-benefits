@@ -60,7 +60,7 @@ const QuestionnaireScreen = ({ navigation }) => {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['#1E3A8A', '#2563EB', '#3B82F6']}
+          colors={['#0F172A', '#1E293B', '#334155']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
@@ -69,11 +69,11 @@ const QuestionnaireScreen = ({ navigation }) => {
           <Title style={styles.headerTitle}>OneVeteran</Title>
           <Text style={styles.tagline}>Connecting Veterans to Resources</Text>
           
-          <Surface style={styles.progressCard} elevation={2}>
+          <Surface style={styles.progressCard} elevation={3}>
             <Text style={styles.progressLabel}>Setup Progress</Text>
             <ProgressBar 
               progress={getProgress()} 
-              color="#10B981" 
+              color="#DC2626" 
               style={styles.progressBar}
             />
             <Text style={styles.progressText}>
@@ -98,7 +98,7 @@ const QuestionnaireScreen = ({ navigation }) => {
                   style={styles.input}
                   mode="outlined"
                   outlineColor="#E2E8F0"
-                  activeOutlineColor="#1E3A8A"
+                  activeOutlineColor="#0F172A"
                   left={<TextInput.Icon icon="account" />}
                   dense
                 />
@@ -111,7 +111,7 @@ const QuestionnaireScreen = ({ navigation }) => {
                   mode="outlined"
                   placeholder="e.g., Los Angeles or 90001"
                   outlineColor="#E2E8F0"
-                  activeOutlineColor="#1E3A8A"
+                  activeOutlineColor="#0F172A"
                   left={<TextInput.Icon icon="map-marker" />}
                   dense
                 />
@@ -146,7 +146,7 @@ const QuestionnaireScreen = ({ navigation }) => {
                       <Checkbox
                         status={selectedNeeds[category.key] ? 'checked' : 'unchecked'}
                         onPress={() => handleToggleNeed(category.key)}
-                        color="#1E3A8A"
+                        color="#DC2626"
                       />
                     </View>
                     <Text 
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 8,
   },
@@ -244,12 +244,12 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 16,
-    color: '#DBEAFE',
+    color: '#F1F5F9',
     fontWeight: '500',
     marginBottom: 20,
   },
   progressCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: 'rgba(255, 255, 255, 0.98)',
     borderRadius: 16,
     padding: 16,
     width: '100%',
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   sectionNumber: {
     width: 32,
     height: 32,
-    backgroundColor: '#1E3A8A',
+    backgroundColor: '#DC2626',
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1E293B',
+    color: '#0F172A',
     flex: 1,
   },
   sectionSubtitle: {
@@ -331,8 +331,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   categoryCardSelected: {
-    borderColor: '#1E3A8A',
-    backgroundColor: '#EFF6FF',
+    borderColor: '#DC2626',
+    backgroundColor: '#FEF2F2',
   },
   categoryContent: {
     paddingVertical: 12,
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   categoryLabelSelected: {
-    color: '#1E3A8A',
+    color: '#DC2626',
   },
   categoryDescription: {
     fontSize: 11,
@@ -383,16 +383,16 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   summaryChip: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#FEE2E2',
   },
   summaryChipText: {
-    color: '#1E40AF',
+    color: '#DC2626',
     fontWeight: '700',
   },
   button: {
-    backgroundColor: '#1E3A8A',
+    backgroundColor: '#DC2626',
     borderRadius: 14,
-    shadowColor: '#1E3A8A',
+    shadowColor: '#DC2626',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
     shadowRadius: 12,

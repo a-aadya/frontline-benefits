@@ -167,7 +167,7 @@ const ResultsScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#1E3A8A', '#2563EB', '#3B82F6']}
+        colors={['#0F172A', '#1E293B', '#334155']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -175,7 +175,7 @@ const ResultsScreen = ({ route, navigation }) => {
         {userName && <Text style={styles.greeting}>Hello, {userName}! 👋</Text>}
         <Title style={styles.title}>Resources Dashboard</Title>
 
-        <Surface style={styles.statsCard} elevation={2}>
+        <Surface style={styles.statsCard} elevation={3}>
           <View style={styles.statsGrid}>
             <View style={styles.statItem}>
               <Text style={styles.statNumber}>{filteredResources.length}</Text>
@@ -201,7 +201,7 @@ const ResultsScreen = ({ route, navigation }) => {
           onChangeText={setSearchQuery}
           value={searchQuery}
           style={styles.searchBar}
-          iconColor="#1E3A8A"
+          iconColor="#0F172A"
           inputStyle={styles.searchInput}
           elevation={2}
         />
@@ -215,7 +215,6 @@ const ResultsScreen = ({ route, navigation }) => {
             { value: 'bookmarked', label: 'Saved', icon: 'heart' },
           ]}
           style={styles.segmentedButtons}
-          theme={{ colors: { secondaryContainer: '#FFFFFF' } }}
         />
       </LinearGradient>
 
@@ -247,7 +246,7 @@ const ResultsScreen = ({ route, navigation }) => {
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#1E3A8A" />
+          <ActivityIndicator size="large" color="#DC2626" />
           <Text style={styles.loadingText}>Finding resources near you...</Text>
         </View>
       ) : (
@@ -278,7 +277,7 @@ const ResultsScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F8FAFC',
   },
   header: {
     padding: 20,
@@ -288,7 +287,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 8,
   },
@@ -306,7 +305,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   statsCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: 'rgba(255, 255, 255, 0.98)',
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -323,7 +322,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1E3A8A',
+    color: '#DC2626',
     marginBottom: 4,
   },
   statLabel: {
@@ -346,7 +345,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   segmentedButtons: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
   },
   filterScroll: {
     maxHeight: 60,
@@ -366,8 +365,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   filterChipSelected: {
-    backgroundColor: '#1E3A8A',
-    borderColor: '#1E3A8A',
+    backgroundColor: '#DC2626',
+    borderColor: '#DC2626',
   },
   filterChipText: {
     fontSize: 13,
