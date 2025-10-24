@@ -16,6 +16,7 @@ import MapScreen from './screens/MapScreen';
 import BookmarksScreen from './screens/BookmarksScreen';
 import BenefitsScreen from './screens/BenefitsScreen';
 import CommunityScreen from './screens/CommunityScreen';
+import ProfileScreen from './screens/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -116,6 +117,8 @@ function MainTabs() {
             iconName = focused ? 'map' : 'map-outline';
           } else if (route.name === 'Saved') {
             iconName = focused ? 'bookmark' : 'bookmark-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
           }
 
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -166,6 +169,11 @@ function MainTabs() {
         name="Saved"
         component={BookmarksScreen}
         options={{ title: 'Saved' }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ title: 'Profile' }}
       />
     </Tab.Navigator>
   );

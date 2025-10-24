@@ -167,6 +167,9 @@ app.get('/api/profile', async (req, res) => {
 
   } catch (error) {
     console.error('Get profile error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
     res.status(500).json({ error: 'An error occurred while fetching profile' });
   }
 });
@@ -215,6 +218,9 @@ app.post('/api/profile', async (req, res) => {
 
   } catch (error) {
     console.error('Save profile error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
     res.status(500).json({ error: 'An error occurred while saving profile' });
   }
 });
