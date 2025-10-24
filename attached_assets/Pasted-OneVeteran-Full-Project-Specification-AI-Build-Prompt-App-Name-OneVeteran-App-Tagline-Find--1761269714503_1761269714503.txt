@@ -1,0 +1,279 @@
+OneVeteran – Full Project Specification (AI Build Prompt)
+App Name: OneVeteran
+ App Tagline: Find help. Faster.
+Overview:
+ OneVeteran is a React Native mobile application (built using Expo) that helps U.S. military veterans quickly find and connect to verified resources, benefits, and services they are eligible for. The goal is to provide a clean, functional, and beginner-friendly MVP that allows veterans to discover healthcare, housing, job training, education, debt and financial assistance, and mental health programs. The app will use static local JSON data for matching resources based on user input, and does not require offline access or a backend.
+
+Core Features and Requirements
+Onboarding / Intake Questionnaire
+ The onboarding screen should be titled “How can we help you today?” and include a simple multi-step or single-page form to collect the following:
+
+
+Name (optional)
+
+
+Location (city or ZIP code)
+
+
+Areas of need (checkboxes or buttons):
+
+
+Healthcare
+
+
+Housing
+
+
+Job Training / Employment
+
+
+Education
+
+
+Mental Health
+
+
+Financial / Debt Support
+ When the user clicks “Find Resources,” the app should filter the resource data by matching categories and, if applicable, by location.
+
+
+Resource Matching Screen
+ After completing the questionnaire, users are taken to a scrollable list of matched resources.
+ Each resource card should display:
+
+
+Organization name
+
+
+Short description
+
+
+Category
+
+
+Phone number (click-to-call)
+
+
+Website (opens in browser)
+
+
+Location (city/state)
+
+
+Small heart icon to bookmark the resource
+ Users should be able to save or remove bookmarks, with storage managed using AsyncStorage or local state.
+
+
+Map Integration Screen
+ Integrate Google Maps to show nearby VA clinics and veteran support centers.
+
+
+Use multiple sample data points from across several U.S. states (e.g., Alaska, Texas, California, New York, Florida) with coordinates defined in a local JSON file.
+
+
+Each map pin should open a small card displaying:
+
+
+Clinic or facility name
+
+
+Address
+
+
+“Call” button (opens phone dialer)
+
+
+“Directions” link (opens Google Maps)
+
+
+Crisis Help Button
+ A floating action button labeled “Get Help Now” should appear on all main screens.
+ On tap, it should display an alert with the message:
+ “Call the Veterans Crisis Line at 988 (then press 1).”
+ The alert should include two options: “Call Now” (opens the dialer with 988) and “Cancel.”
+
+
+Bookmarks / Saved Resources Screen
+ A separate screen accessible via the bottom navigation bar should show all saved (bookmarked) resources.
+ Each saved item should be tappable to view more details or removable from the list.
+
+
+Data Source
+ Use a local static JSON file (resources.json) containing at least 20 sample resources across various categories and states.
+ Example format:
+
+ [
+  {
+    "category": "mental_health",
+    "name": "Veterans Crisis Line",
+    "phone": "988",
+    "website": "https://www.veteranscrisisline.net/",
+    "location": "National",
+    "description": "24/7 confidential support for veterans in crisis."
+  },
+  {
+    "category": "financial",
+    "name": "Veterans Financial Assistance Program",
+    "phone": "800-827-1000",
+    "website": "https://www.va.gov/finance",
+    "location": "National",
+    "description": "Provides emergency financial and debt management support for veterans."
+  },
+  {
+    "category": "healthcare",
+    "name": "Juneau VA Clinic",
+    "address": "9121 Glacier Hwy, Juneau, AK 99801",
+    "phone": "907-796-4300",
+    "website": "https://www.va.gov/juneau-vet-center",
+    "location": "Alaska",
+    "description": "Provides primary care and mental health services for veterans."
+  }
+]
+
+
+
+Design and User Interface
+Framework: React Native with Expo
+
+
+Component Library: React Native Paper or NativeBase for consistent styling
+
+
+Color Scheme:
+
+
+Primary: Navy Blue (#1E3A8A)
+
+
+Secondary: Red (#B91C1C)
+
+
+Accent: White (#FFFFFF)
+
+
+Background: Light gray or white for accessibility
+
+
+Typography: Sans-serif font with large, legible text
+
+
+Design Style: Clean, modern, and accessible with rounded buttons, large tap targets, and smooth transitions
+
+
+
+Navigation Flow
+Splash Screen → displays app logo and text “OneVeteran — Find help. Faster.”
+
+
+Questionnaire Screen → user input for needs and location
+
+
+Results Screen → displays filtered list of resources
+
+
+Map Screen → shows nearby clinics and support centers
+
+
+Bookmarks Screen → saved favorites
+
+
+Crisis Button → visible globally on all screens
+
+
+Use React Navigation (bottom tab navigation) for:
+Home
+
+
+Map
+
+
+Saved
+
+
+
+App Logic Summary
+User completes the onboarding questionnaire
+
+
+App stores responses in state
+
+
+Resources are filtered from the local JSON file based on category (and optionally location)
+
+
+Results are displayed as interactive cards with call and web links
+
+
+Users can bookmark and view favorites
+
+
+Crisis line is accessible at any time
+
+
+Map displays nearby VA facilities and support centers from multiple states
+
+
+
+Project File Structure
+App.js – main entry file
+
+
+resources.json – local dataset of veteran services
+
+
+screens/
+
+
+QuestionnaireScreen.js
+
+
+ResultsScreen.js
+
+
+MapScreen.js
+
+
+BookmarksScreen.js
+
+
+components/
+
+
+ResourceCard.js
+
+
+
+Technical Notes
+The app must build and run successfully in Expo Go without errors.
+
+
+The JSON resource data powers all matching functionality.
+
+
+Crisis call functionality should open the native dialer.
+
+
+The UI must remain responsive and accessible.
+
+
+No backend or offline persistence beyond local storage is required.
+
+
+Include sample veteran facilities from every U.S. state for demonstration.
+
+
+
+Optional Extensions
+Add a “Chatbot” or “FAQ” screen that answers common questions such as “How do I apply for housing assistance?” using static JSON responses.
+
+
+Add animated transitions using React Native Reanimated.
+
+
+Also add this plz 
+Financial aid: One big issue that veterans face is being in debt, and experiencing financial hardship in general. In our app we could address this by including a section about financial aid the veteran can qualify for. This is good since our app will present it in an easy-to-understand format; Many financial aid programs go underutilized because they are hard to understand.
+Housing programs: Another big issue veterans face is housing insecurity. A large portion of their income goes dedicated to their rent, and there is a high cost of living nowadays. Our app should include veteran only housing programs, as well as affordable house listings. We could possibly utilize websites such as Zillow for this and have it built into the app; Veterans can enter how much money they are willing to spend on housing and Zillow can pull up listings. Additionally we can include non profit housing programs, which is good for veterans who are doing really poorly financially (at the moment) or are in some sort of emergency.
+Another idea for our housing insecurity portion of the app is that we can utilize the google maps api. We can have users enter their location and pull up housing shelters that are nearby them.
+* Access **mental health crisis lines**
+Here we would include phone numbers (like veteran health crisis line), or health centers for veterans. 
+
