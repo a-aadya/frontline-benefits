@@ -11,14 +11,8 @@ const JWT_SECRET = process.env.SESSION_SECRET || 'your-secret-key-change-in-prod
 app.use(cors());
 app.use(express.json());
 
-// Import storage functions (we'll use dynamic import since storage.ts is TypeScript)
-let storage;
-import('../server/storage.ts').then(module => {
-  storage = module;
-  console.log('✅ Database storage loaded');
-}).catch(err => {
-  console.error('❌ Failed to load storage:', err);
-});
+// Import storage functions
+const storage = require('./storage');
 
 // Health check
 app.get('/api/health', (req, res) => {

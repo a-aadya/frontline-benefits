@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { TextInput, Button, Title, Text, Surface, Card } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../context/AuthContext';
 
 const LoginScreen = ({ navigation }) => {
-  const { login } = useAuth();
+  const { login, apiUrl } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,39 +19,32 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
 
     try {
-      // Get users from storage
-      const usersData = await AsyncStorage.getItem('users');
-      const users = usersData ? JSON.parse(usersData) : [];
-
-      console.log('Users in storage:', users.length);
-      console.log('Looking for email:', email);
-
-      // Find user by email
-      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      console.log('Logging in to:', `${apiUrl}/api/auth/login`);
       
-      if (!user) {
-        if (users.length === 0) {
-          alert('No accounts found. Please sign up first.');
-        } else {
-          alert(`No account found with email: ${email}\n\nRegistered emails: ${users.map(u => u.email).join(', ')}`);
-        }
+      const response = await fetch(`${apiUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || 'Login failed');
         setLoading(false);
         return;
       }
+
+      console.log('✅ Login successful');
       
-      // Check password (in production, this would be hashed)
-      if (user.password !== password) {
-        alert('Incorrect password');
-        setLoading(false);
-        return;
-      }
-      
-      // Login using context
-      await login(user);
+      // Login using context with user data and token
+      await login(data.user, data.token);
       
     } catch (error) {
       console.error('Login error:', error);
-      alert('An error occurred during login');
+      alert('Network error. Please check your connection and try again.');
       setLoading(false);
     }
   };
@@ -76,77 +68,85 @@ const LoginScreen = ({ navigation }) => {
               resizeMode="contain"
             />
           </View>
-          
-          <Title style={styles.headerTitle}>Welcome Back</Title>
-          <Text style={styles.tagline}>Sign in to access your veteran resources</Text>
+          <Title style={styles.title}>Welcome Back</Title>
+          <Text style={styles.subtitle}>Sign in to access your veteran resources</Text>
         </LinearGradient>
 
-        <View style={styles.content}>
-          <Card style={styles.loginCard} elevation={8}>
-            <Card.Content>
-              <Text style={styles.cardTitle}>Login to Your Account</Text>
-
-              <TextInput
-                label="Email"
-                value={email}
-                onChangeText={setEmail}
-                style={styles.input}
-                mode="outlined"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="email" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
-
-              <TextInput
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                style={styles.input}
-                mode="outlined"
-                secureTextEntry
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="lock" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
-
-              <Button
-                mode="contained"
-                onPress={handleLogin}
-                style={styles.loginButton}
-                contentStyle={styles.buttonContent}
-                labelStyle={styles.buttonLabel}
-                loading={loading}
-                disabled={loading}
+        <Card style={styles.card}>
+          <Card.Content>
+            <Title style={styles.formTitle}>Login to Your Account</Title>
+            
+            <TextInput
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="email" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
+            
+            <TextInput
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="lock" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
+            
+            <Button
+              mode="contained"
+              onPress={handleLogin}
+              loading={loading}
+              disabled={loading}
+              style={styles.button}
+              contentStyle={styles.buttonContent}
+              labelStyle={styles.buttonLabel}
+              buttonColor="#DC2626"
+            >
+              Sign In
+            </Button>
+            
+            <View style={styles.signupContainer}>
+              <Text style={styles.signupText}>Don't have an account? </Text>
+              <Text 
+                style={styles.signupLink}
+                onPress={() => navigation.navigate('Signup')}
               >
-                Sign In
-              </Button>
-
-              <View style={styles.signupPrompt}>
-                <Text style={styles.signupText}>Don't have an account? </Text>
-                <Button
-                  mode="text"
-                  onPress={() => navigation.navigate('Signup')}
-                  labelStyle={styles.signupLink}
-                >
-                  Sign Up
-                </Button>
-              </View>
-            </Card.Content>
-          </Card>
-
-          <Surface style={styles.infoCard} elevation={4}>
-            <Text style={styles.infoIcon}>🛡️</Text>
-            <Text style={styles.infoText}>
-              Your data is encrypted and secure
-            </Text>
-          </Surface>
-        </View>
+                Sign Up
+              </Text>
+            </View>
+          </Card.Content>
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -159,105 +159,82 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
   },
   header: {
-    alignItems: 'center',
-    paddingVertical: 40,
+    paddingTop: 60,
+    paddingBottom: 40,
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    alignItems: 'center',
   },
   logoContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderRadius: 24,
-    padding: 18,
+    backgroundColor: 'rgba(220, 38, 38, 0.1)',
+    borderRadius: 75,
+    padding: 15,
     marginBottom: 20,
     borderWidth: 2,
-    borderColor: 'rgba(220, 38, 38, 0.5)',
+    borderColor: '#DC2626',
   },
   logo: {
-    width: 240,
-    height: 70,
+    width: 100,
+    height: 100,
   },
-  headerTitle: {
+  title: {
     fontSize: 32,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  tagline: {
-    fontSize: 15,
-    color: '#E5E5E5',
+  subtitle: {
+    fontSize: 16,
+    color: '#CCC',
     textAlign: 'center',
   },
-  content: {
-    flex: 1,
-    padding: 20,
-  },
-  loginCard: {
+  card: {
+    margin: 20,
     backgroundColor: '#1A1A1A',
-    borderRadius: 20,
-    marginBottom: 20,
+    borderRadius: 15,
+    elevation: 8,
     borderWidth: 1,
     borderColor: '#2A2A2A',
   },
-  cardTitle: {
-    fontSize: 22,
+  formTitle: {
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 24,
+    marginBottom: 20,
     textAlign: 'center',
   },
   input: {
     marginBottom: 16,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#000000',
   },
-  loginButton: {
-    backgroundColor: '#DC2626',
-    borderRadius: 12,
-    marginTop: 8,
+  button: {
+    marginTop: 10,
+    marginBottom: 20,
+    borderRadius: 8,
     elevation: 4,
   },
   buttonContent: {
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   buttonLabel: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: 'bold',
+    color: '#FFFFFF',
   },
-  signupPrompt: {
+  signupContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
   },
   signupText: {
-    fontSize: 14,
     color: '#999',
+    fontSize: 14,
   },
   signupLink: {
+    color: '#DC2626',
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#DC2626',
-  },
-  infoCard: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 14,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-  },
-  infoIcon: {
-    fontSize: 22,
-    marginRight: 12,
-  },
-  infoText: {
-    fontSize: 13,
-    color: '#999',
-    flex: 1,
   },
 });
 

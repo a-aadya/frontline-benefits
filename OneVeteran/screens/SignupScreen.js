@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { TextInput, Button, Title, Text, Surface, Card, HelperText } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../context/AuthContext';
 
 const SignupScreen = ({ navigation }) => {
-  const { login } = useAuth();
+  const { login, apiUrl } = useAuth();
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -57,61 +56,41 @@ const SignupScreen = ({ navigation }) => {
     setLoading(true);
 
     try {
-      // Get existing users
-      const usersData = await AsyncStorage.getItem('users');
-      const users = usersData ? JSON.parse(usersData) : [];
+      console.log('Signing up at:', `${apiUrl}/api/auth/signup`);
+      
+      const response = await fetch(`${apiUrl}/api/auth/signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+          veteranId: formData.veteranId || null,
+          firstName: formData.firstName || null,
+          lastName: formData.lastName || null,
+        }),
+      });
 
-      // Check if user already exists
-      if (users.some(u => u.email.toLowerCase() === formData.email.toLowerCase())) {
-        alert('An account with this email already exists');
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || 'Signup failed');
         setLoading(false);
         return;
       }
 
-      if (users.some(u => u.username.toLowerCase() === formData.username.toLowerCase())) {
-        alert('This username is already taken');
-        setLoading(false);
-        return;
-      }
+      console.log('✅ Signup successful');
 
-      if (formData.veteranId && users.some(u => u.veteranId === formData.veteranId)) {
-        alert('This Veteran ID is already registered');
-        setLoading(false);
-        return;
-      }
-
-      // Create new user
-      const newUser = {
-        id: Date.now().toString(),
-        username: formData.username,
-        email: formData.email,
-        password: formData.password, // In production, this would be hashed
-        veteranId: formData.veteranId,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        createdAt: new Date().toISOString(),
-      };
-
-      // Save user
-      users.push(newUser);
-      await AsyncStorage.setItem('users', JSON.stringify(users));
-
-      console.log('User saved to storage:', newUser.email);
-      console.log('Total users now:', users.length);
-
-      // Verify it was saved
-      const verification = await AsyncStorage.getItem('users');
-      const savedUsers = verification ? JSON.parse(verification) : [];
-      console.log('Verification - users in storage:', savedUsers.length);
-
-      // Login using context
-      await login(newUser);
+      // Login using context with user data and token
+      await login(data.user, data.token);
       
       alert('Account created successfully! Welcome to OneVeteran.');
 
     } catch (error) {
       console.error('Signup error:', error);
-      alert('An error occurred during signup');
+      alert('Network error. Please check your connection and try again.');
       setLoading(false);
     }
   };
@@ -135,151 +114,206 @@ const SignupScreen = ({ navigation }) => {
               resizeMode="contain"
             />
           </View>
-          
-          <Title style={styles.headerTitle}>Join OneVeteran</Title>
-          <Text style={styles.tagline}>Create your account to access exclusive benefits</Text>
+          <Title style={styles.title}>Join OneVeteran</Title>
+          <Text style={styles.subtitle}>Create your account to access veteran resources</Text>
         </LinearGradient>
 
-        <View style={styles.content}>
-          <Card style={styles.signupCard} elevation={8}>
-            <Card.Content>
-              <Text style={styles.cardTitle}>Create Your Account</Text>
+        <Card style={styles.card}>
+          <Card.Content>
+            <Title style={styles.formTitle}>Create Your Account</Title>
+            
+            <TextInput
+              label="Username *"
+              value={formData.username}
+              onChangeText={(text) => setFormData({ ...formData, username: text })}
+              autoCapitalize="none"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="account" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
 
-              <TextInput
-                label="Veteran ID Card Number (Optional)"
-                value={formData.veteranId}
-                onChangeText={(text) => setFormData({...formData, veteranId: text})}
-                style={styles.input}
-                mode="outlined"
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="card-account-details" color="#DC2626" />}
-                placeholder="Enter your VA ID number (optional)"
-                placeholderTextColor="#666"
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
-              <HelperText type="info" style={styles.helperText}>
-                Optional - helps verify veteran status
-              </HelperText>
-              
-              <TextInput
-                label="Username *"
-                value={formData.username}
-                onChangeText={(text) => setFormData({...formData, username: text})}
-                style={styles.input}
-                mode="outlined"
-                autoCapitalize="none"
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="account" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
+            <TextInput
+              label="Email *"
+              value={formData.email}
+              onChangeText={(text) => setFormData({ ...formData, email: text })}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="email" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
 
-              <TextInput
-                label="Email *"
-                value={formData.email}
-                onChangeText={(text) => setFormData({...formData, email: text})}
-                style={styles.input}
-                mode="outlined"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="email" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
+            <TextInput
+              label="Password *"
+              value={formData.password}
+              onChangeText={(text) => setFormData({ ...formData, password: text })}
+              secureTextEntry
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="lock" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
+            <HelperText type="info" style={styles.helperText}>
+              Minimum 6 characters
+            </HelperText>
 
-              <View style={styles.nameRow}>
-                <TextInput
-                  label="First Name"
-                  value={formData.firstName}
-                  onChangeText={(text) => setFormData({...formData, firstName: text})}
-                  style={[styles.input, styles.halfInput]}
-                  mode="outlined"
-                  outlineColor="#333"
-                  activeOutlineColor="#DC2626"
-                  textColor="#FFFFFF"
-                  theme={{ colors: { onSurfaceVariant: '#999' } }}
-                />
-                <TextInput
-                  label="Last Name"
-                  value={formData.lastName}
-                  onChangeText={(text) => setFormData({...formData, lastName: text})}
-                  style={[styles.input, styles.halfInput]}
-                  mode="outlined"
-                  outlineColor="#333"
-                  activeOutlineColor="#DC2626"
-                  textColor="#FFFFFF"
-                  theme={{ colors: { onSurfaceVariant: '#999' } }}
-                />
-              </View>
+            <TextInput
+              label="Confirm Password *"
+              value={formData.confirmPassword}
+              onChangeText={(text) => setFormData({ ...formData, confirmPassword: text })}
+              secureTextEntry
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="lock-check" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
 
-              <TextInput
-                label="Password *"
-                value={formData.password}
-                onChangeText={(text) => setFormData({...formData, password: text})}
-                style={styles.input}
-                mode="outlined"
-                secureTextEntry
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="lock" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
-              <HelperText type="info" style={styles.helperText}>
-                Minimum 6 characters
-              </HelperText>
+            <TextInput
+              label="Veteran ID Card Number (Optional)"
+              value={formData.veteranId}
+              onChangeText={(text) => setFormData({ ...formData, veteranId: text })}
+              autoCapitalize="characters"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="card-account-details" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
+            <HelperText type="info" style={styles.helperText}>
+              8-20 characters (Optional - skip if you don't have one)
+            </HelperText>
 
-              <TextInput
-                label="Confirm Password *"
-                value={formData.confirmPassword}
-                onChangeText={(text) => setFormData({...formData, confirmPassword: text})}
-                style={styles.input}
-                mode="outlined"
-                secureTextEntry
-                outlineColor="#333"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                left={<TextInput.Icon icon="lock-check" color="#DC2626" />}
-                theme={{ colors: { onSurfaceVariant: '#999' } }}
-              />
+            <TextInput
+              label="First Name (Optional)"
+              value={formData.firstName}
+              onChangeText={(text) => setFormData({ ...formData, firstName: text })}
+              autoCapitalize="words"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="account-outline" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
 
-              <Button
-                mode="contained"
-                onPress={handleSignup}
-                style={styles.signupButton}
-                contentStyle={styles.buttonContent}
-                labelStyle={styles.buttonLabel}
-                loading={loading}
-                disabled={loading}
+            <TextInput
+              label="Last Name (Optional)"
+              value={formData.lastName}
+              onChangeText={(text) => setFormData({ ...formData, lastName: text })}
+              autoCapitalize="words"
+              style={styles.input}
+              mode="outlined"
+              left={<TextInput.Icon icon="account-outline" color="#DC2626" />}
+              theme={{
+                colors: {
+                  primary: '#DC2626',
+                  text: '#FFFFFF',
+                  placeholder: '#999',
+                  background: '#000000',
+                  surface: '#000000',
+                }
+              }}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              placeholderTextColor="#999"
+            />
+
+            <Button
+              mode="contained"
+              onPress={handleSignup}
+              loading={loading}
+              disabled={loading}
+              style={styles.button}
+              contentStyle={styles.buttonContent}
+              labelStyle={styles.buttonLabel}
+              buttonColor="#DC2626"
+            >
+              Create Account
+            </Button>
+
+            <View style={styles.loginContainer}>
+              <Text style={styles.loginText}>Already have an account? </Text>
+              <Text 
+                style={styles.loginLink}
+                onPress={() => navigation.navigate('Login')}
               >
-                Create Account
-              </Button>
-
-              <View style={styles.loginPrompt}>
-                <Text style={styles.loginText}>Already have an account? </Text>
-                <Button
-                  mode="text"
-                  onPress={() => navigation.navigate('Login')}
-                  labelStyle={styles.loginLink}
-                >
-                  Sign In
-                </Button>
-              </View>
-            </Card.Content>
-          </Card>
-
-          <Surface style={styles.infoCard} elevation={4}>
-            <Text style={styles.infoIcon}>🔒</Text>
-            <Text style={styles.infoText}>
-              Your information is secure and will only be used to verify your veteran status
-            </Text>
-          </Surface>
-        </View>
+                Sign In
+              </Text>
+            </View>
+          </Card.Content>
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -292,118 +326,86 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
   },
   header: {
-    alignItems: 'center',
-    paddingVertical: 35,
+    paddingTop: 60,
+    paddingBottom: 40,
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    alignItems: 'center',
   },
   logoContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderRadius: 24,
-    padding: 18,
+    backgroundColor: 'rgba(220, 38, 38, 0.1)',
+    borderRadius: 75,
+    padding: 15,
     marginBottom: 20,
     borderWidth: 2,
-    borderColor: 'rgba(220, 38, 38, 0.5)',
+    borderColor: '#DC2626',
   },
   logo: {
-    width: 240,
-    height: 70,
+    width: 100,
+    height: 100,
   },
-  headerTitle: {
+  title: {
     fontSize: 32,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  tagline: {
-    fontSize: 15,
-    color: '#E5E5E5',
+  subtitle: {
+    fontSize: 16,
+    color: '#CCC',
     textAlign: 'center',
   },
-  content: {
-    flex: 1,
-    padding: 20,
-  },
-  signupCard: {
+  card: {
+    margin: 20,
     backgroundColor: '#1A1A1A',
-    borderRadius: 20,
-    marginBottom: 20,
+    borderRadius: 15,
+    elevation: 8,
     borderWidth: 1,
     borderColor: '#2A2A2A',
   },
-  cardTitle: {
-    fontSize: 22,
+  formTitle: {
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginBottom: 20,
     textAlign: 'center',
   },
   input: {
-    marginBottom: 4,
-    backgroundColor: '#0A0A0A',
-  },
-  halfInput: {
-    flex: 1,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    gap: 12,
+    marginBottom: 8,
+    backgroundColor: '#000000',
   },
   helperText: {
-    fontSize: 11,
-    marginBottom: 12,
-    marginTop: -4,
     color: '#999',
+    marginBottom: 8,
   },
-  signupButton: {
-    backgroundColor: '#DC2626',
-    borderRadius: 12,
-    marginTop: 16,
+  button: {
+    marginTop: 20,
+    marginBottom: 20,
+    borderRadius: 8,
     elevation: 4,
   },
   buttonContent: {
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   buttonLabel: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: 'bold',
+    color: '#FFFFFF',
   },
-  loginPrompt: {
+  loginContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
   },
   loginText: {
-    fontSize: 14,
     color: '#999',
+    fontSize: 14,
   },
   loginLink: {
+    color: '#DC2626',
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#DC2626',
-  },
-  infoCard: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 14,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-  },
-  infoIcon: {
-    fontSize: 22,
-    marginRight: 12,
-  },
-  infoText: {
-    fontSize: 13,
-    color: '#999',
-    flex: 1,
   },
 });
 
