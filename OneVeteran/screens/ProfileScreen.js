@@ -6,8 +6,6 @@ import { AuthContext } from '../context/AuthContext';
 
 const ProfileScreen = () => {
   const { user } = useContext(AuthContext);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
@@ -23,7 +21,6 @@ const ProfileScreen = () => {
 
   const loadProfile = async () => {
     try {
-      setLoading(true);
       const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:3001';
       const token = user?.token;
 
@@ -33,9 +30,7 @@ const ProfileScreen = () => {
       }
 
       const response = await fetch(`${API_URL}/api/profile`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        headers: { 'Authorization': `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -49,19 +44,16 @@ const ProfileScreen = () => {
       }
     } catch (error) {
       console.error('Error loading profile:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
   const saveProfile = async () => {
     try {
-      setSaving(true);
       const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:3001';
       const token = user?.token;
 
       if (!token) {
-        Alert.alert('Error', 'You must be logged in to save profile');
+        Alert.alert('Error', 'You must be logged in');
         return;
       }
 
@@ -80,18 +72,14 @@ const ProfileScreen = () => {
         }),
       });
 
-      const data = await response.json();
-
       if (response.ok) {
-        Alert.alert('Success', 'Profile saved successfully!');
+        Alert.alert('Success', 'Profile saved!');
       } else {
-        Alert.alert('Error', data.error || 'Failed to save profile');
+        Alert.alert('Error', 'Failed to save');
       }
     } catch (error) {
-      console.error('Error saving profile:', error);
-      Alert.alert('Error', 'Failed to save profile');
-    } finally {
-      setSaving(false);
+      console.error('Error saving:', error);
+      Alert.alert('Error', 'Failed to save');
     }
   };
 
@@ -103,115 +91,119 @@ const ProfileScreen = () => {
         end={{ x: 1, y: 0 }}
         style={styles.header}
       >
-        <Title style={styles.headerTitle}>Profile</Title>
+        <Text style={styles.headerTitle}>Profile</Text>
         <Text style={styles.tagline}>Update your veteran information</Text>
       </LinearGradient>
 
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.formSection}>
+      <ScrollView style={styles.scrollView}>
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Personal Information</Text>
 
-          <TextInput
-            label="Full Name"
-            value={name}
-            onChangeText={setName}
-            mode="outlined"
-            style={styles.input}
-            outlineColor="#2A2A2A"
-            activeOutlineColor="#DC2626"
-            textColor="#FFFFFF"
-            theme={{ colors: { background: '#1A1A1A' } }}
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Full Name</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              mode="outlined"
+              style={styles.textInput}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              theme={{ colors: { background: '#1A1A1A' } }}
+            />
+          </View>
 
-          <TextInput
-            label="Age"
-            value={age}
-            onChangeText={setAge}
-            mode="outlined"
-            keyboardType="numeric"
-            style={styles.input}
-            outlineColor="#2A2A2A"
-            activeOutlineColor="#DC2626"
-            textColor="#FFFFFF"
-            theme={{ colors: { background: '#1A1A1A' } }}
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Age</Text>
+            <TextInput
+              value={age}
+              onChangeText={setAge}
+              mode="outlined"
+              keyboardType="numeric"
+              style={styles.textInput}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              theme={{ colors: { background: '#1A1A1A' } }}
+            />
+          </View>
 
-          <Text style={styles.fieldLabel}>Gender</Text>
-          <View style={styles.optionsContainer}>
-            {genderOptions.map(option => (
-              <TouchableOpacity
-                key={option}
-                style={[
-                  styles.optionButton,
-                  gender === option && styles.optionButtonSelected
-                ]}
-                onPress={() => setGender(option)}
-              >
-                <Text style={[
-                  styles.optionText,
-                  gender === option && styles.optionTextSelected
-                ]}>
-                  {option}
-                </Text>
-              </TouchableOpacity>
-            ))}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Gender</Text>
+            <View style={styles.buttonRow}>
+              {genderOptions.map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  style={[
+                    styles.selectButton,
+                    gender === option && styles.selectButtonActive
+                  ]}
+                  onPress={() => setGender(option)}
+                >
+                  <Text style={[
+                    styles.selectButtonText,
+                    gender === option && styles.selectButtonTextActive
+                  ]}>
+                    {option}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         </View>
 
-        <View style={styles.formSection}>
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Military Service</Text>
 
-          <Text style={styles.fieldLabel}>Branch of Service</Text>
-          <View style={styles.optionsContainer}>
-            {serviceOptions.map(option => (
-              <TouchableOpacity
-                key={option}
-                style={[
-                  styles.optionButton,
-                  serviceType === option && styles.optionButtonSelected
-                ]}
-                onPress={() => setServiceType(option)}
-              >
-                <Text style={[
-                  styles.optionText,
-                  serviceType === option && styles.optionTextSelected
-                ]}>
-                  {option}
-                </Text>
-              </TouchableOpacity>
-            ))}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Branch of Service</Text>
+            <View style={styles.buttonRow}>
+              {serviceOptions.map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  style={[
+                    styles.selectButton,
+                    serviceType === option && styles.selectButtonActive
+                  ]}
+                  onPress={() => setServiceType(option)}
+                >
+                  <Text style={[
+                    styles.selectButtonText,
+                    serviceType === option && styles.selectButtonTextActive
+                  ]}>
+                    {option}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
 
-          <TextInput
-            label="Years of Service"
-            value={yearsOfService}
-            onChangeText={setYearsOfService}
-            mode="outlined"
-            keyboardType="numeric"
-            style={styles.input}
-            outlineColor="#2A2A2A"
-            activeOutlineColor="#DC2626"
-            textColor="#FFFFFF"
-            theme={{ colors: { background: '#1A1A1A' } }}
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Years of Service</Text>
+            <TextInput
+              value={yearsOfService}
+              onChangeText={setYearsOfService}
+              mode="outlined"
+              keyboardType="numeric"
+              style={styles.textInput}
+              outlineColor="#2A2A2A"
+              activeOutlineColor="#DC2626"
+              textColor="#FFFFFF"
+              theme={{ colors: { background: '#1A1A1A' } }}
+            />
+          </View>
         </View>
 
         <Button
           mode="contained"
           onPress={saveProfile}
-          loading={saving}
-          disabled={saving}
           style={styles.saveButton}
           buttonColor="#DC2626"
-          contentStyle={styles.saveButtonContent}
-          labelStyle={styles.saveButtonLabel}
         >
           Save Profile
         </Button>
+
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );
@@ -224,83 +216,75 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 20,
-    paddingTop: 20,
-    paddingBottom: 20,
+    paddingBottom: 25,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
   },
   headerTitle: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 6,
+    marginBottom: 5,
   },
   tagline: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#E5E5E5',
   },
-  content: {
+  scrollView: {
     flex: 1,
   },
-  contentContainer: {
+  section: {
     padding: 20,
-    paddingBottom: 80,
-  },
-  formSection: {
-    marginBottom: 32,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 16,
+    marginBottom: 20,
   },
-  input: {
-    marginBottom: 16,
-    backgroundColor: '#1A1A1A',
+  inputContainer: {
+    marginBottom: 20,
   },
-  fieldLabel: {
+  label: {
     fontSize: 14,
-    color: '#CCC',
-    marginBottom: 12,
+    color: '#CCCCCC',
+    marginBottom: 8,
     fontWeight: '600',
   },
-  optionsContainer: {
+  textInput: {
+    backgroundColor: '#1A1A1A',
+  },
+  buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginBottom: 16,
-    gap: 8,
+    gap: 10,
   },
-  optionButton: {
+  selectButton: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: '#1A1A1A',
     borderWidth: 1,
     borderColor: '#2A2A2A',
+    marginBottom: 8,
   },
-  optionButtonSelected: {
+  selectButtonActive: {
     backgroundColor: '#DC2626',
     borderColor: '#DC2626',
   },
-  optionText: {
+  selectButtonText: {
     fontSize: 13,
-    color: '#999',
+    color: '#999999',
     fontWeight: '600',
   },
-  optionTextSelected: {
+  selectButtonTextActive: {
     color: '#FFFFFF',
   },
   saveButton: {
-    marginTop: 8,
+    marginHorizontal: 20,
+    marginTop: 10,
     borderRadius: 12,
-  },
-  saveButtonContent: {
-    paddingVertical: 8,
-  },
-  saveButtonLabel: {
-    fontSize: 16,
-    fontWeight: '700',
+    paddingVertical: 4,
   },
 });
 
