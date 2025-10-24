@@ -3,6 +3,7 @@ import { View, FlatList, StyleSheet, ScrollView, TouchableOpacity, Linking } fro
 import { Title, Text, Searchbar, Chip, Card, Button, Surface, IconButton } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { veteranBenefits } from '../data/benefits';
 
 const BenefitsScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -18,153 +19,15 @@ const BenefitsScreen = () => {
     { key: 'travel', label: 'Travel', icon: '✈️' },
     { key: 'tax', label: 'Tax Benefits', icon: '💰' },
     { key: 'education', label: 'Education', icon: '📚' },
+    { key: 'healthcare', label: 'Healthcare', icon: '🏥' },
+    { key: 'housing', label: 'Housing', icon: '🏠' },
+    { key: 'automotive', label: 'Automotive', icon: '🚗' },
+    { key: 'services', label: 'Services', icon: '⚙️' },
+    { key: 'financial', label: 'Financial', icon: '💳' },
+    { key: 'fitness', label: 'Fitness', icon: '💪' },
   ];
 
-  const allBenefits = [
-    {
-      id: '1',
-      category: 'retail',
-      title: 'Home Depot Military Discount',
-      description: 'Year-round 10% discount on purchases',
-      provider: 'Home Depot',
-      discount: '10% off',
-      location: 'National',
-      website: 'https://www.homedepot.com/c/Military_Discount',
-      requirements: 'Valid military ID or Veteran ID card',
-    },
-    {
-      id: '2',
-      category: 'retail',
-      title: 'Lowe\'s Military Discount',
-      description: 'Everyday discount for military members and veterans',
-      provider: 'Lowe\'s',
-      discount: '10% off',
-      location: 'National',
-      website: 'https://www.lowes.com/l/military-discount',
-      requirements: 'Military ID required',
-    },
-    {
-      id: '3',
-      category: 'entertainment',
-      title: 'AMC Theatres Veterans Discount',
-      description: 'Discounted movie tickets every day',
-      provider: 'AMC Theatres',
-      discount: '$2-3 off tickets',
-      location: 'National',
-      website: 'https://www.amctheatres.com',
-      requirements: 'Show veteran ID at box office',
-    },
-    {
-      id: '4',
-      category: 'entertainment',
-      title: 'Regal Cinemas Military Discount',
-      description: 'Special pricing for veterans and active duty',
-      provider: 'Regal Cinemas',
-      discount: 'Up to 30% off',
-      location: 'National',
-      website: 'https://www.regmovies.com',
-      requirements: 'Valid military ID',
-    },
-    {
-      id: '5',
-      category: 'dining',
-      title: 'Applebee\'s Veterans Discount',
-      description: 'Free meal on Veterans Day, 10% off year-round',
-      provider: 'Applebee\'s',
-      discount: '10% off + free Veterans Day meal',
-      location: 'National',
-      website: 'https://www.applebees.com',
-      requirements: 'Veteran or military ID',
-    },
-    {
-      id: '6',
-      category: 'dining',
-      title: 'Chili\'s Military Discount',
-      description: 'Discount for all veterans and active military',
-      provider: 'Chili\'s',
-      discount: '10% off',
-      location: 'National',
-      website: 'https://www.chilis.com',
-      requirements: 'Show military ID',
-    },
-    {
-      id: '7',
-      category: 'travel',
-      title: 'United Airlines Military Baggage',
-      description: 'Free checked bags for military travelers',
-      provider: 'United Airlines',
-      discount: 'Free bags (up to 3)',
-      location: 'National',
-      website: 'https://www.united.com/military',
-      requirements: 'Military ID or orders',
-    },
-    {
-      id: '8',
-      category: 'travel',
-      title: 'Marriott Hotels Military Rate',
-      description: 'Special government/military rates',
-      provider: 'Marriott',
-      discount: '10-20% off',
-      location: 'National',
-      website: 'https://www.marriott.com',
-      requirements: 'Govt/Military ID',
-    },
-    {
-      id: '9',
-      category: 'tax',
-      title: 'Property Tax Exemption - California',
-      description: 'Veterans with disabilities may qualify for property tax exemptions',
-      provider: 'California',
-      discount: 'Up to $196,262 exemption',
-      location: 'California',
-      website: 'https://www.boe.ca.gov/proptaxes/vetexemption.htm',
-      requirements: 'Disabled veteran status',
-    },
-    {
-      id: '10',
-      category: 'tax',
-      title: 'Property Tax Exemption - Texas',
-      description: 'Partial or total exemption based on disability rating',
-      provider: 'Texas',
-      discount: 'Varies by rating',
-      location: 'Texas',
-      website: 'https://comptroller.texas.gov/taxes/property-tax/exemptions/',
-      requirements: '10%+ VA disability rating',
-    },
-    {
-      id: '11',
-      category: 'tax',
-      title: 'Property Tax Exemption - Florida',
-      description: 'Additional homestead exemption for disabled veterans',
-      provider: 'Florida',
-      discount: 'Up to $5,000 additional',
-      location: 'Florida',
-      website: 'https://floridarevenue.com/property/Pages/Exemptions.aspx',
-      requirements: 'Combat-disabled veteran',
-    },
-    {
-      id: '12',
-      category: 'education',
-      title: 'Columbia University Veterans Tuition',
-      description: 'Full tuition coverage for qualifying veterans',
-      provider: 'Columbia University',
-      discount: 'Full tuition',
-      location: 'New York',
-      website: 'https://www.columbia.edu/veterans',
-      requirements: 'Post-9/11 GI Bill eligibility',
-    },
-    {
-      id: '13',
-      category: 'education',
-      title: 'University of Phoenix Military Discount',
-      description: 'Reduced tuition for military and veterans',
-      provider: 'University of Phoenix',
-      discount: '25% off',
-      location: 'National (Online)',
-      website: 'https://www.phoenix.edu/tuition/military.html',
-      requirements: 'Military/veteran status',
-    },
-  ];
+  const allBenefits = veteranBenefits;
 
   useEffect(() => {
     loadBookmarks();
@@ -368,12 +231,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#FF6B6B',
     marginBottom: 6,
   },
   tagline: {
     fontSize: 15,
-    color: '#E5E5E5',
+    color: '#FF8A8A',
     marginBottom: 18,
   },
   statsCard: {
@@ -400,7 +263,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#999',
+    color: '#FF8A8A',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -418,7 +281,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#FF6B6B',
   },
   filterScroll: {
     maxHeight: 60,
@@ -443,7 +306,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 13,
-    color: '#999',
+    color: '#FF8A8A',
     fontWeight: '600',
   },
   filterChipTextSelected: {
@@ -483,7 +346,7 @@ const styles = StyleSheet.create({
   benefitTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#FF6B6B',
     flex: 1,
   },
   providerRow: {
@@ -507,7 +370,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#CCC',
+    color: '#FF8A8A',
     marginBottom: 12,
     lineHeight: 20,
   },
@@ -522,7 +385,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 13,
-    color: '#999',
+    color: '#FF8A8A',
   },
   requirementsBox: {
     backgroundColor: '#0A0A0A',
@@ -533,14 +396,14 @@ const styles = StyleSheet.create({
   },
   requirementsLabel: {
     fontSize: 11,
-    color: '#999',
+    color: '#FF8A8A',
     fontWeight: '600',
     textTransform: 'uppercase',
     marginBottom: 4,
   },
   requirementsText: {
     fontSize: 13,
-    color: '#CCC',
+    color: '#FF8A8A',
   },
   actions: {
     paddingHorizontal: 12,
@@ -566,14 +429,14 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    color: '#CCC',
+    color: '#FF6B6B',
     textAlign: 'center',
     marginBottom: 8,
     fontWeight: '600',
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#888',
+    color: '#FF8A8A',
     textAlign: 'center',
   },
 });
