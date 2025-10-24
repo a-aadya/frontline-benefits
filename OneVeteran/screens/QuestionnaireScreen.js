@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Image } from 'react-native';
-import { TextInput, Button, Checkbox, Title, Text } from 'react-native-paper';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { TextInput, Button, Checkbox, Title, Text, Surface } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
 import CrisisButton from '../components/CrisisButton';
 
 const QuestionnaireScreen = ({ navigation }) => {
@@ -16,12 +17,12 @@ const QuestionnaireScreen = ({ navigation }) => {
   });
 
   const categories = [
-    { key: 'healthcare', label: 'Healthcare' },
-    { key: 'housing', label: 'Housing' },
-    { key: 'job_training', label: 'Job Training / Employment' },
-    { key: 'education', label: 'Education' },
-    { key: 'mental_health', label: 'Mental Health' },
-    { key: 'financial', label: 'Financial / Debt Support' },
+    { key: 'healthcare', label: 'Healthcare', icon: '🏥' },
+    { key: 'housing', label: 'Housing', icon: '🏠' },
+    { key: 'job_training', label: 'Job Training / Employment', icon: '💼' },
+    { key: 'education', label: 'Education', icon: '🎓' },
+    { key: 'mental_health', label: 'Mental Health', icon: '🧠' },
+    { key: 'financial', label: 'Financial / Debt Support', icon: '💰' },
   ];
 
   const handleToggleNeed = (key) => {
@@ -49,10 +50,16 @@ const QuestionnaireScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
+        <LinearGradient
+          colors={['#1E3A8A', '#2563EB']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
+        >
+          <Text style={styles.headerIcon}>🇺🇸</Text>
           <Title style={styles.headerTitle}>OneVeteran</Title>
           <Text style={styles.tagline}>Find help. Faster.</Text>
-        </View>
+        </LinearGradient>
 
         <Title style={styles.title}>How can we help you today?</Title>
 
@@ -62,8 +69,9 @@ const QuestionnaireScreen = ({ navigation }) => {
           onChangeText={setName}
           style={styles.input}
           mode="outlined"
-          outlineColor="#1E3A8A"
+          outlineColor="#CBD5E1"
           activeOutlineColor="#1E3A8A"
+          left={<TextInput.Icon icon="account" />}
         />
 
         <TextInput
@@ -73,24 +81,37 @@ const QuestionnaireScreen = ({ navigation }) => {
           style={styles.input}
           mode="outlined"
           placeholder="e.g., Los Angeles, CA or 90001"
-          outlineColor="#1E3A8A"
+          outlineColor="#CBD5E1"
           activeOutlineColor="#1E3A8A"
+          left={<TextInput.Icon icon="map-marker" />}
         />
 
         <Text style={styles.sectionTitle}>Select Areas of Need:</Text>
 
-        {categories.map((category) => (
-          <View key={category.key} style={styles.checkboxRow}>
-            <Checkbox
-              status={selectedNeeds[category.key] ? 'checked' : 'unchecked'}
-              onPress={() => handleToggleNeed(category.key)}
-              color="#1E3A8A"
-            />
-            <Text style={styles.checkboxLabel} onPress={() => handleToggleNeed(category.key)}>
-              {category.label}
-            </Text>
-          </View>
-        ))}
+        <Surface style={styles.categoriesContainer} elevation={1}>
+          {categories.map((category) => (
+            <View 
+              key={category.key} 
+              style={[
+                styles.checkboxRow,
+                selectedNeeds[category.key] && styles.checkboxRowSelected
+              ]}
+            >
+              <Text style={styles.categoryIcon}>{category.icon}</Text>
+              <Checkbox
+                status={selectedNeeds[category.key] ? 'checked' : 'unchecked'}
+                onPress={() => handleToggleNeed(category.key)}
+                color="#1E3A8A"
+              />
+              <Text 
+                style={styles.checkboxLabel} 
+                onPress={() => handleToggleNeed(category.key)}
+              >
+                {category.label}
+              </Text>
+            </View>
+          ))}
+        </Surface>
 
         <Button
           mode="contained"
@@ -98,9 +119,14 @@ const QuestionnaireScreen = ({ navigation }) => {
           style={styles.button}
           contentStyle={styles.buttonContent}
           labelStyle={styles.buttonLabel}
+          icon="magnify"
         >
           Find Resources
         </Button>
+
+        <Text style={styles.footerText}>
+          All services are free and confidential for U.S. veterans
+        </Text>
       </ScrollView>
       <CrisisButton />
     </View>
@@ -110,65 +136,112 @@ const QuestionnaireScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#F8F9FA',
   },
   scrollContent: {
-    padding: 16,
     paddingBottom: 100,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
-    marginTop: 16,
+    paddingVertical: 32,
+    paddingHorizontal: 16,
+    marginBottom: 20,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  headerIcon: {
+    fontSize: 48,
+    marginBottom: 8,
   },
   headerTitle: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
-    color: '#1E3A8A',
+    color: '#FFFFFF',
   },
   tagline: {
-    fontSize: 16,
-    color: '#B91C1C',
+    fontSize: 18,
+    color: '#FEE2E2',
     fontStyle: 'italic',
+    fontWeight: '500',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#1E3A8A',
     marginBottom: 20,
+    marginHorizontal: 16,
     textAlign: 'center',
   },
   input: {
+    marginHorizontal: 16,
     marginBottom: 16,
     backgroundColor: '#FFFFFF',
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#1E3A8A',
     marginTop: 8,
     marginBottom: 12,
+    marginHorizontal: 16,
+  },
+  categoriesContainer: {
+    marginHorizontal: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 8,
   },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  checkboxRowSelected: {
+    backgroundColor: '#EFF6FF',
+  },
+  categoryIcon: {
+    fontSize: 24,
+    marginRight: 8,
   },
   checkboxLabel: {
     fontSize: 16,
     color: '#333',
     marginLeft: 8,
+    flex: 1,
   },
   button: {
+    marginHorizontal: 16,
     marginTop: 24,
     backgroundColor: '#1E3A8A',
+    borderRadius: 12,
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonContent: {
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   buttonLabel: {
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  footerText: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    marginTop: 20,
+    marginHorizontal: 32,
+    fontStyle: 'italic',
   },
 });
 
