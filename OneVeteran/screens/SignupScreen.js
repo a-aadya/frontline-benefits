@@ -96,6 +96,14 @@ const SignupScreen = ({ navigation }) => {
       users.push(newUser);
       await AsyncStorage.setItem('users', JSON.stringify(users));
 
+      console.log('User saved to storage:', newUser.email);
+      console.log('Total users now:', users.length);
+
+      // Verify it was saved
+      const verification = await AsyncStorage.getItem('users');
+      const savedUsers = verification ? JSON.parse(verification) : [];
+      console.log('Verification - users in storage:', savedUsers.length);
+
       // Login using context
       await login(newUser);
       

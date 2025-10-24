@@ -24,11 +24,18 @@ const LoginScreen = ({ navigation }) => {
       const usersData = await AsyncStorage.getItem('users');
       const users = usersData ? JSON.parse(usersData) : [];
 
+      console.log('Users in storage:', users.length);
+      console.log('Looking for email:', email);
+
       // Find user by email
       const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
       
       if (!user) {
-        alert('No account found with this email');
+        if (users.length === 0) {
+          alert('No accounts found. Please sign up first.');
+        } else {
+          alert(`No account found with email: ${email}\n\nRegistered emails: ${users.map(u => u.email).join(', ')}`);
+        }
         setLoading(false);
         return;
       }
