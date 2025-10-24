@@ -29,7 +29,7 @@ const SignupScreen = ({ navigation }) => {
 
   const handleSignup = async () => {
     // Validation
-    if (!formData.username || !formData.email || !formData.password || !formData.veteranId) {
+    if (!formData.username || !formData.email || !formData.password) {
       alert('Please fill in all required fields');
       return;
     }
@@ -49,7 +49,7 @@ const SignupScreen = ({ navigation }) => {
       return;
     }
 
-    if (!validateVeteranId(formData.veteranId)) {
+    if (formData.veteranId && !validateVeteranId(formData.veteranId)) {
       alert('Please enter a valid Veteran ID Card number (8-20 characters)');
       return;
     }
@@ -74,7 +74,7 @@ const SignupScreen = ({ navigation }) => {
         return;
       }
 
-      if (users.some(u => u.veteranId === formData.veteranId)) {
+      if (formData.veteranId && users.some(u => u.veteranId === formData.veteranId)) {
         alert('This Veteran ID is already registered');
         setLoading(false);
         return;
@@ -138,7 +138,7 @@ const SignupScreen = ({ navigation }) => {
               <Text style={styles.cardTitle}>Create Your Account</Text>
 
               <TextInput
-                label="Veteran ID Card Number *"
+                label="Veteran ID Card Number (Optional)"
                 value={formData.veteranId}
                 onChangeText={(text) => setFormData({...formData, veteranId: text})}
                 style={styles.input}
@@ -146,10 +146,10 @@ const SignupScreen = ({ navigation }) => {
                 outlineColor="#E2E8F0"
                 activeOutlineColor="#DC2626"
                 left={<TextInput.Icon icon="card-account-details" />}
-                placeholder="Enter your VA ID number"
+                placeholder="Enter your VA ID number (optional)"
               />
               <HelperText type="info" style={styles.helperText}>
-                Your Veteran ID Card number for verification
+                Optional - helps verify veteran status
               </HelperText>
               
               <TextInput
