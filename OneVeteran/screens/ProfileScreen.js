@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
 import { Title, Text, TextInput, Button } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AuthContext } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 const ProfileScreen = () => {
-  const { user } = useContext(AuthContext);
+  const { currentUser, apiUrl } = useAuth();
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
@@ -21,15 +21,14 @@ const ProfileScreen = () => {
 
   const loadProfile = async () => {
     try {
-      const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:3001';
-      const token = user?.token;
+      const token = currentUser?.token;
 
       if (!token) {
         console.log('No token available');
         return;
       }
 
-      const response = await fetch(`${API_URL}/api/profile`, {
+      const response = await fetch(`${apiUrl}/api/profile`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
 
@@ -49,15 +48,14 @@ const ProfileScreen = () => {
 
   const saveProfile = async () => {
     try {
-      const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:3001';
-      const token = user?.token;
+      const token = currentUser?.token;
 
       if (!token) {
         Alert.alert('Error', 'You must be logged in');
         return;
       }
 
-      const response = await fetch(`${API_URL}/api/profile`, {
+      const response = await fetch(`${apiUrl}/api/profile`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
