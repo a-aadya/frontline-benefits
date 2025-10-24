@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { TextInput, Button, Checkbox, Title, Text, Surface, Card, ProgressBar, Chip } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Image } from 'react-native';
+import { TextInput, Button, Checkbox, Title, Text, Surface, Card, ProgressBar, Chip, Menu } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import CrisisButton from '../components/CrisisButton';
 
 const QuestionnaireScreen = ({ navigation }) => {
   const [name, setName] = useState('');
-  const [location, setLocation] = useState('');
+  const [selectedState, setSelectedState] = useState('');
+  const [stateMenuVisible, setStateMenuVisible] = useState(false);
   const [selectedNeeds, setSelectedNeeds] = useState({
     healthcare: false,
     housing: false,
@@ -15,6 +16,16 @@ const QuestionnaireScreen = ({ navigation }) => {
     mental_health: false,
     financial: false,
   });
+
+  const usStates = [
+    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
+    'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky',
+    'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
+    'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico',
+    'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania',
+    'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
+    'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'
+  ];
 
   const categories = [
     { key: 'healthcare', label: 'Healthcare', icon: '🏥', description: 'Medical services & treatment' },
@@ -40,17 +51,22 @@ const QuestionnaireScreen = ({ navigation }) => {
       return;
     }
 
+    if (!selectedState) {
+      alert('Please select your state');
+      return;
+    }
+
     navigation.navigate('Results', {
       selectedCategories: selected,
-      location: location,
+      location: selectedState,
       userName: name,
     });
   };
 
   const getProgress = () => {
     const selectedCount = Object.values(selectedNeeds).filter(Boolean).length;
-    const hasLocation = location.trim() !== '';
-    const total = hasLocation ? selectedCount + 1 : selectedCount;
+    const hasState = selectedState !== '';
+    const total = hasState ? selectedCount + 1 : selectedCount;
     return total / 7;
   };
 
@@ -65,10 +81,34 @@ const QuestionnaireScreen = ({ navigation }) => {
           end={{ x: 1, y: 1 }}
           style={styles.header}
         >
-          <Text style={styles.headerIcon}>🇺🇸</Text>
-          <Title style={styles.headerTitle}>OneVeteran</Title>
-          <Text style={styles.tagline}>Connecting Veterans to Resources</Text>
+          <View style={styles.logoContainer}>
+            <Image 
+              source={require('../assets/images/logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
           
+          <Title style={styles.headerTitle}>OneVeteran</Title>
+          <Text style={styles.tagline}>Connecting Veterans to Resources Nationwide</Text>
+          
+          <Surface style={styles.statsRow} elevation={4}>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>1,080+</Text>
+              <Text style={styles.statLabel}>Resources</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>50</Text>
+              <Text style={styles.statLabel}>States</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>24/7</Text>
+              <Text style={styles.statLabel}>Support</Text>
+            </View>
+          </Surface>
+
           <Surface style={styles.progressCard} elevation={3}>
             <Text style={styles.progressLabel}>Setup Progress</Text>
             <ProgressBar 
@@ -78,6 +118,7 @@ const QuestionnaireScreen = ({ navigation }) => {
             />
             <Text style={styles.progressText}>
               {selectedCount > 0 ? `${selectedCount} service${selectedCount !== 1 ? 's' : ''} selected` : 'Get started below'}
+              {selectedState && ` • ${selectedState}`}
             </Text>
           </Surface>
         </LinearGradient>
@@ -103,18 +144,40 @@ const QuestionnaireScreen = ({ navigation }) => {
                   dense
                 />
 
-                <TextInput
-                  label="Location (City or ZIP)"
-                  value={location}
-                  onChangeText={setLocation}
-                  style={styles.input}
-                  mode="outlined"
-                  placeholder="e.g., Los Angeles or 90001"
-                  outlineColor="#E2E8F0"
-                  activeOutlineColor="#0F172A"
-                  left={<TextInput.Icon icon="map-marker" />}
-                  dense
-                />
+                <Menu
+                  visible={stateMenuVisible}
+                  onDismiss={() => setStateMenuVisible(false)}
+                  anchor={
+                    <TextInput
+                      label="Select Your State *"
+                      value={selectedState}
+                      style={styles.input}
+                      mode="outlined"
+                      outlineColor="#E2E8F0"
+                      activeOutlineColor="#0F172A"
+                      left={<TextInput.Icon icon="map-marker" />}
+                      right={<TextInput.Icon icon="chevron-down" />}
+                      editable={false}
+                      onPressIn={() => setStateMenuVisible(true)}
+                    />
+                  }
+                  style={styles.stateMenu}
+                >
+                  <ScrollView style={styles.stateMenuScroll}>
+                    {usStates.map((state) => (
+                      <Menu.Item
+                        key={state}
+                        onPress={() => {
+                          setSelectedState(state);
+                          setStateMenuVisible(false);
+                        }}
+                        title={state}
+                        titleStyle={state === selectedState ? styles.selectedStateText : styles.stateText}
+                        style={state === selectedState ? styles.selectedStateItem : null}
+                      />
+                    ))}
+                  </ScrollView>
+                </Menu>
               </Card.Content>
             </Card>
           </View>
@@ -172,7 +235,7 @@ const QuestionnaireScreen = ({ navigation }) => {
                 <Text style={styles.summaryLabel}>Ready to find resources?</Text>
                 <Text style={styles.summaryText}>
                   {selectedCount} service{selectedCount !== 1 ? 's' : ''} selected
-                  {location && ` • ${location}`}
+                  {selectedState && ` in ${selectedState}`}
                 </Text>
               </View>
               <Chip 
@@ -193,9 +256,9 @@ const QuestionnaireScreen = ({ navigation }) => {
             labelStyle={styles.buttonLabel}
             icon="magnify"
             elevation={4}
-            disabled={selectedCount === 0}
+            disabled={selectedCount === 0 || !selectedState}
           >
-            Find {selectedCount > 0 ? `${selectedCount} ` : ''}Resource{selectedCount !== 1 ? 's' : ''}
+            Find Resources in {selectedState || 'Your State'}
           </Button>
 
           <View style={styles.footer}>
@@ -221,7 +284,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 36,
+    paddingVertical: 28,
     paddingHorizontal: 20,
     marginBottom: 0,
     borderBottomLeftRadius: 28,
@@ -232,28 +295,70 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 8,
   },
-  headerIcon: {
-    fontSize: 52,
-    marginBottom: 10,
+  logoContainer: {
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(220, 38, 38, 0.3)',
+  },
+  logo: {
+    width: 280,
+    height: 80,
   },
   headerTitle: {
     fontSize: 38,
     fontWeight: 'bold',
     color: '#FFFFFF',
     letterSpacing: 0.5,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   tagline: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#F1F5F9',
     fontWeight: '500',
     marginBottom: 20,
+  },
+  statsRow: {
+    backgroundColor: 'rgba(255, 255, 255, 0.98)',
+    borderRadius: 16,
+    padding: 16,
+    width: '100%',
+    marginBottom: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  statBox: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#DC2626',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: '#64748B',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: '#E2E8F0',
   },
   progressCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.98)',
     borderRadius: 16,
     padding: 16,
     width: '100%',
-    marginTop: 12,
+    marginTop: 0,
   },
   progressLabel: {
     fontSize: 13,
@@ -295,6 +400,10 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     borderRadius: 16,
     marginRight: 12,
+    shadowColor: '#DC2626',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   sectionTitle: {
     fontSize: 20,
@@ -316,6 +425,26 @@ const styles = StyleSheet.create({
   input: {
     marginBottom: 12,
     backgroundColor: '#FFFFFF',
+  },
+  stateMenu: {
+    marginTop: 50,
+    width: '90%',
+    maxHeight: 400,
+  },
+  stateMenuScroll: {
+    maxHeight: 350,
+  },
+  stateText: {
+    fontSize: 15,
+    color: '#334155',
+  },
+  selectedStateText: {
+    fontSize: 15,
+    color: '#DC2626',
+    fontWeight: '700',
+  },
+  selectedStateItem: {
+    backgroundColor: '#FEE2E2',
   },
   categoriesGrid: {
     flexDirection: 'row',
