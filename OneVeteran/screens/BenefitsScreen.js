@@ -231,12 +231,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#FF6B6B',
+    color: '#FFFFFF',
     marginBottom: 6,
   },
   tagline: {
     fontSize: 15,
-    color: '#FF8A8A',
+    color: '#E5E5E5',
     marginBottom: 18,
   },
   statsCard: {
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#FF8A8A',
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     fontSize: 15,
-    color: '#FF6B6B',
+    color: '#FFFFFF',
   },
   filterScroll: {
     maxHeight: 60,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 13,
-    color: '#FF8A8A',
+    color: '#999',
     fontWeight: '600',
   },
   filterChipTextSelected: {
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   benefitTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#FF6B6B',
+    color: '#FFFFFF',
     flex: 1,
   },
   providerRow: {
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#FF8A8A',
+    color: '#CCC',
     marginBottom: 12,
     lineHeight: 20,
   },
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 13,
-    color: '#FF8A8A',
+    color: '#999',
   },
   requirementsBox: {
     backgroundColor: '#0A0A0A',
@@ -396,14 +396,14 @@ const styles = StyleSheet.create({
   },
   requirementsLabel: {
     fontSize: 11,
-    color: '#FF8A8A',
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
     marginBottom: 4,
   },
   requirementsText: {
     fontSize: 13,
-    color: '#FF8A8A',
+    color: '#CCC',
   },
   actions: {
     paddingHorizontal: 12,
@@ -429,14 +429,14 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    color: '#FF6B6B',
+    color: '#CCC',
     textAlign: 'center',
     marginBottom: 8,
     fontWeight: '600',
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#FF8A8A',
+    color: '#888',
     textAlign: 'center',
   },
 });
