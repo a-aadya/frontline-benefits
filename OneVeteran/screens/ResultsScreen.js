@@ -167,7 +167,7 @@ const ResultsScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#0F172A', '#1E293B', '#334155']}
+        colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.header}
@@ -277,7 +277,7 @@ const ResultsScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   header: {
     padding: 20,

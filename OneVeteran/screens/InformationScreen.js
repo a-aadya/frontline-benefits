@@ -34,7 +34,7 @@ const InformationScreen = ({ navigation }) => {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <LinearGradient
-          colors={['#0F172A', '#1E293B', '#334155']}
+          colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.header}
@@ -194,7 +194,7 @@ const InformationScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#000000',
   },
   scrollContent: {
     paddingBottom: 100,
@@ -204,8 +204,8 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
     paddingHorizontal: 20,
     marginBottom: 0,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
@@ -232,19 +232,21 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 15,
-    color: '#F1F5F9',
+    color: '#E5E5E5',
     fontWeight: '500',
     marginBottom: 20,
   },
   statsRow: {
-    backgroundColor: 'rgba(255, 255, 255, 0.98)',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: 'rgba(26, 26, 26, 0.95)',
+    borderRadius: 18,
+    padding: 18,
     width: '100%',
     marginBottom: 16,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   statBox: {
     alignItems: 'center',
@@ -258,20 +260,22 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#999',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#333',
   },
   stepIndicator: {
-    backgroundColor: 'rgba(255, 255, 255, 0.98)',
+    backgroundColor: 'rgba(26, 26, 26, 0.95)',
     borderRadius: 16,
     padding: 16,
     width: '100%',
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   stepRow: {
     flexDirection: 'row',
@@ -288,8 +292,8 @@ const styles = StyleSheet.create({
   stepNumber: {
     width: 32,
     height: 32,
-    backgroundColor: '#E2E8F0',
-    color: '#64748B',
+    backgroundColor: '#2A2A2A',
+    color: '#999',
     fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#999',
     fontWeight: '600',
   },
   stepLabelActive: {
@@ -322,7 +326,7 @@ const styles = StyleSheet.create({
   stepLine: {
     height: 2,
     flex: 0.5,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#333',
     marginHorizontal: 8,
   },
   content: {
@@ -351,22 +355,24 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#FFFFFF',
     flex: 1,
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#999',
     marginBottom: 16,
     marginLeft: 44,
   },
   inputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     borderRadius: 16,
     marginLeft: 44,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0A0A0A',
   },
   stateScroll: {
     maxHeight: 400,
@@ -378,9 +384,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stateButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#333',
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -391,13 +397,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stateButtonSelected: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#2A0A0A',
     borderColor: '#DC2626',
     borderWidth: 3,
   },
   stateButtonText: {
     fontSize: 13,
-    color: '#475569',
+    color: '#CCC',
     fontWeight: '600',
   },
   stateButtonTextSelected: {
@@ -411,10 +417,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     borderRadius: 16,
     padding: 16,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   summaryRow: {
     flexDirection: 'row',
@@ -424,16 +432,16 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#475569',
+    color: '#999',
     marginBottom: 4,
   },
   summaryText: {
     fontSize: 16,
-    color: '#0F172A',
+    color: '#FFFFFF',
     fontWeight: '700',
   },
   summaryChip: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#2A0A0A',
   },
   summaryChipText: {
     color: '#DC2626',
@@ -461,8 +469,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 24,
     padding: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#1A1A1A',
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   footerIcon: {
     fontSize: 16,
@@ -470,7 +480,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#999',
     fontWeight: '500',
     flex: 1,
   },
