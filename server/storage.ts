@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
-import { users, chatMessages } from '../shared/schema';
+import { users, chatMessages, profiles } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -43,4 +43,36 @@ export async function getChatMessages(limit: number = 50) {
 export async function createChatMessage(userId: number, message: string) {
   const [msg] = await db.insert(chatMessages).values({ userId, message }).returning();
   return msg;
+}
+
+// Profile operations
+export async function getProfileByUserId(userId: number) {
+  const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId));
+  return profile;
+}
+
+export async function createProfile(profileData: {
+  userId: number;
+  name?: string;
+  age?: number;
+  gender?: string;
+  yearsOfService?: number;
+  serviceType?: string;
+}) {
+  const [profile] = await db.insert(profiles).values(profileData).returning();
+  return profile;
+}
+
+export async function updateProfile(userId: number, profileData: {
+  name?: string;
+  age?: number;
+  gender?: string;
+  yearsOfService?: number;
+  serviceType?: string;
+}) {
+  const [profile] = await db.update(profiles)
+    .set({ ...profileData, updatedAt: new Date() })
+    .where(eq(profiles.userId, userId))
+    .returning();
+  return profile;
 }

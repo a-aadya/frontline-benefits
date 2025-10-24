@@ -147,6 +147,78 @@ app.get('/api/auth/verify', async (req, res) => {
   }
 });
 
+// Profile endpoints
+app.get('/api/profile', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const profile = await storage.getProfileByUserId(decoded.userId);
+
+    if (!profile) {
+      return res.json({ profile: null });
+    }
+
+    res.json({ profile });
+
+  } catch (error) {
+    console.error('Get profile error:', error);
+    res.status(500).json({ error: 'An error occurred while fetching profile' });
+  }
+});
+
+app.post('/api/profile', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { name, age, gender, yearsOfService, serviceType } = req.body;
+
+    console.log('👤 Profile update request:', { userId: decoded.userId, name });
+
+    // Check if profile exists
+    const existingProfile = await storage.getProfileByUserId(decoded.userId);
+
+    let profile;
+    if (existingProfile) {
+      // Update existing profile
+      profile = await storage.updateProfile(decoded.userId, {
+        name,
+        age,
+        gender,
+        yearsOfService,
+        serviceType
+      });
+      console.log('✅ Profile updated:', decoded.userId);
+    } else {
+      // Create new profile
+      profile = await storage.createProfile({
+        userId: decoded.userId,
+        name,
+        age,
+        gender,
+        yearsOfService,
+        serviceType
+      });
+      console.log('✅ Profile created:', decoded.userId);
+    }
+
+    res.json({ profile });
+
+  } catch (error) {
+    console.error('Save profile error:', error);
+    res.status(500).json({ error: 'An error occurred while saving profile' });
+  }
+});
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 OneVeteran API server running on port ${PORT}`);
 });

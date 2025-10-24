@@ -18,3 +18,14 @@ export const chatMessages = pgTable('chat_messages', {
   message: text('message').notNull(),
   createdAt: timestamp('created_at').defaultNow()
 });
+
+export const profiles = pgTable('profiles', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
+  name: varchar('name', { length: 200 }),
+  age: integer('age'),
+  gender: varchar('gender', { length: 50 }),
+  yearsOfService: integer('years_of_service'),
+  serviceType: varchar('service_type', { length: 100 }),
+  updatedAt: timestamp('updated_at').defaultNow()
+});
