@@ -161,7 +161,7 @@ const RunCardsScreen = ({ route, navigation }) => {
             </Text>
             <Button
               mode="contained"
-              onPress={() => navigation.navigate('Dispatch')}
+              onPress={() => navigation.navigate('DispatchMain')}
               style={styles.goButton}
               buttonColor="#DC2626"
             >
