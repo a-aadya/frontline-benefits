@@ -23,19 +23,19 @@ const DispatchScreen = ({ navigation }) => {
       setLoading(true);
       const token = currentUser?.token;
 
-      if (!token) return;
-
-      // Load profile
+      // Load profile if user is logged in
       let userProfile = null;
-      try {
-        const profileResponse = await fetch(`${apiUrl}/api/profile`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-        const profileData = await profileResponse.json();
-        userProfile = profileData.profile;
-        setProfile(userProfile);
-      } catch (error) {
-        console.log('No profile yet, showing all resources');
+      if (token) {
+        try {
+          const profileResponse = await fetch(`${apiUrl}/api/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+          });
+          const profileData = await profileResponse.json();
+          userProfile = profileData.profile;
+          setProfile(userProfile);
+        } catch (error) {
+          console.log('No profile yet, showing all resources');
+        }
       }
 
       // Build query parameters from profile for personalized resources
@@ -61,10 +61,13 @@ const DispatchScreen = ({ navigation }) => {
       }
 
       // Load resources with filters (or all resources if no filters)
+      // Include auth header if available, but fetch resources regardless
+      const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
       const resourcesResponse = await fetch(`${apiUrl}/api/resources?${params.toString()}`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers,
       });
       const resourcesData = await resourcesResponse.json();
+      console.log('Loaded resources:', resourcesData.resources?.length || 0);
       setResources(resourcesData.resources || []);
 
     } catch (error) {
