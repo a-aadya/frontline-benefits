@@ -1,14 +1,113 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { TextInput, Button, Title, Text, Surface, Card } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
+import * as LocalAuthentication from 'expo-local-authentication';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
 
 const LoginScreen = ({ navigation }) => {
   const { login, apiUrl } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricType, setBiometricType] = useState('');
+  const [showBiometricOption, setShowBiometricOption] = useState(false);
+
+  useEffect(() => {
+    checkBiometricSetup();
+  }, []);
+
+  const checkBiometricSetup = async () => {
+    try {
+      const compatible = await LocalAuthentication.hasHardwareAsync();
+      const enrolled = await LocalAuthentication.isEnrolledAsync();
+      const biometricEnabled = await AsyncStorage.getItem('biometricEnabled');
+      const savedEmail = await AsyncStorage.getItem('savedEmail');
+      const savedToken = await AsyncStorage.getItem('authToken');
+      
+      // Require all three: hardware support, enabled preference, and valid token
+      const available = compatible && enrolled && biometricEnabled === 'true' && savedEmail && savedToken;
+      
+      // If biometric is enabled but token is missing, reset biometric state
+      if (biometricEnabled === 'true' && !savedToken) {
+        await AsyncStorage.setItem('biometricEnabled', 'false');
+        await AsyncStorage.removeItem('savedEmail');
+        setBiometricAvailable(false);
+        setShowBiometricOption(false);
+        return;
+      }
+      
+      setBiometricAvailable(available);
+      setShowBiometricOption(available);
+      
+      if (available) {
+        const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+        if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
+          setBiometricType('Face ID');
+        } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
+          setBiometricType('Fingerprint');
+        } else {
+          setBiometricType('Biometric');
+        }
+        
+        setEmail(savedEmail);
+      }
+    } catch (error) {
+      console.error('Error checking biometric setup:', error);
+    }
+  };
+
+  const handleBiometricLogin = async () => {
+    try {
+      setLoading(true);
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: `Sign in to OneVeteran with ${biometricType}`,
+        fallbackLabel: 'Use password instead',
+      });
+
+      if (result.success) {
+        const savedEmail = await AsyncStorage.getItem('savedEmail');
+        const savedToken = await AsyncStorage.getItem('authToken');
+        
+        if (!savedToken || !savedEmail) {
+          // Token is missing, clear biometric state
+          alert('Session expired. Please login with your password.');
+          await AsyncStorage.setItem('biometricEnabled', 'false');
+          await AsyncStorage.removeItem('savedEmail');
+          setShowBiometricOption(false);
+          setLoading(false);
+          return;
+        }
+        
+        const verifyResponse = await fetch(`${apiUrl}/api/auth/verify`, {
+          headers: {
+            'Authorization': `Bearer ${savedToken}`
+          }
+        });
+
+        if (verifyResponse.ok) {
+          const data = await verifyResponse.json();
+          await login(data.user, savedToken);
+        } else {
+          // Token is invalid or expired, clear biometric state
+          alert('Session expired. Please login with your password.');
+          await AsyncStorage.setItem('biometricEnabled', 'false');
+          await AsyncStorage.removeItem('savedEmail');
+          setShowBiometricOption(false);
+        }
+      } else {
+        alert(`${biometricType} authentication failed`);
+      }
+    } catch (error) {
+      console.error('Biometric login error:', error);
+      alert('Biometric login failed. Please use password.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -42,7 +141,6 @@ const LoginScreen = ({ navigation }) => {
 
       console.log('✅ Login successful');
       
-      // Login using context with user data and token
       await login(data.user, data.token);
       
     } catch (error) {
@@ -80,6 +178,28 @@ const LoginScreen = ({ navigation }) => {
         <Card style={styles.card}>
           <Card.Content>
             <Title style={styles.formTitle}>Login to Your Account</Title>
+            
+            {showBiometricOption && (
+              <Button
+                mode="outlined"
+                onPress={handleBiometricLogin}
+                disabled={loading}
+                style={styles.biometricButton}
+                contentStyle={styles.biometricButtonContent}
+                labelStyle={styles.biometricButtonLabel}
+                icon={() => <Ionicons name={biometricType === 'Face ID' ? 'scan' : 'finger-print'} size={24} color="#DC2626" />}
+              >
+                Sign in with {biometricType}
+              </Button>
+            )}
+
+            {showBiometricOption && (
+              <View style={styles.dividerContainer}>
+                <View style={styles.divider} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.divider} />
+              </View>
+            )}
             
             <TextInput
               label="Email"
@@ -131,7 +251,7 @@ const LoginScreen = ({ navigation }) => {
             <Button
               mode="contained"
               onPress={handleLogin}
-              loading={loading}
+              loading={loading && !showBiometricOption}
               disabled={loading}
               style={styles.button}
               contentStyle={styles.buttonContent}
@@ -208,6 +328,35 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     marginBottom: 20,
     textAlign: 'center',
+  },
+  biometricButton: {
+    marginBottom: 10,
+    borderColor: '#DC2626',
+    borderWidth: 2,
+    borderRadius: 8,
+  },
+  biometricButtonContent: {
+    paddingVertical: 8,
+  },
+  biometricButtonLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#DC2626',
+  },
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 20,
+  },
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#2A2A2A',
+  },
+  dividerText: {
+    marginHorizontal: 15,
+    color: '#999',
+    fontSize: 14,
   },
   input: {
     marginBottom: 16,

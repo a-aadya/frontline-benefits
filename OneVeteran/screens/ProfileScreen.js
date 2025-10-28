@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
-import { Text, TextInput, Button } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Alert, TouchableOpacity, Switch } from 'react-native';
+import { Text, TextInput, Button, Avatar } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
+import * as LocalAuthentication from 'expo-local-authentication';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ProfileScreen = () => {
   const { currentUser, apiUrl } = useAuth();
@@ -14,6 +16,9 @@ const ProfileScreen = () => {
   const [serviceType, setServiceType] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricType, setBiometricType] = useState('');
 
   const serviceOptions = [
     { label: 'Army', icon: 'shield' },
@@ -28,7 +33,70 @@ const ProfileScreen = () => {
 
   useEffect(() => {
     loadProfile();
+    checkBiometricAvailability();
+    loadBiometricPreference();
   }, []);
+
+  const checkBiometricAvailability = async () => {
+    try {
+      const compatible = await LocalAuthentication.hasHardwareAsync();
+      const enrolled = await LocalAuthentication.isEnrolledAsync();
+      const available = compatible && enrolled;
+      
+      setBiometricAvailable(available);
+      
+      if (available) {
+        const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+        if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
+          setBiometricType('Face ID');
+        } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
+          setBiometricType('Fingerprint');
+        } else {
+          setBiometricType('Biometric');
+        }
+      }
+    } catch (error) {
+      console.error('Error checking biometric:', error);
+    }
+  };
+
+  const loadBiometricPreference = async () => {
+    try {
+      const enabled = await AsyncStorage.getItem('biometricEnabled');
+      setBiometricEnabled(enabled === 'true');
+    } catch (error) {
+      console.error('Error loading biometric preference:', error);
+    }
+  };
+
+  const toggleBiometric = async (value) => {
+    try {
+      if (value) {
+        const result = await LocalAuthentication.authenticateAsync({
+          promptMessage: `Enable ${biometricType} for OneVeteran`,
+          fallbackLabel: 'Use password instead',
+        });
+
+        if (result.success) {
+          await AsyncStorage.setItem('biometricEnabled', 'true');
+          await AsyncStorage.setItem('savedEmail', currentUser.email);
+          setBiometricEnabled(true);
+          Alert.alert('Success', `${biometricType} enabled successfully!`);
+        } else {
+          Alert.alert('Failed', `${biometricType} authentication failed`);
+        }
+      } else {
+        // Clear all biometric-related data when disabling
+        await AsyncStorage.setItem('biometricEnabled', 'false');
+        await AsyncStorage.removeItem('savedEmail');
+        setBiometricEnabled(false);
+        Alert.alert('Disabled', `${biometricType} login has been disabled`);
+      }
+    } catch (error) {
+      console.error('Error toggling biometric:', error);
+      Alert.alert('Error', 'Failed to update biometric settings');
+    }
+  };
 
   const loadProfile = async () => {
     try {
@@ -99,6 +167,17 @@ const ProfileScreen = () => {
     }
   };
 
+  const getInitials = () => {
+    if (name && name.trim()) {
+      const parts = name.trim().split(' ');
+      if (parts.length >= 2) {
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+      }
+      return name.substring(0, 2).toUpperCase();
+    }
+    return currentUser?.email?.substring(0, 2).toUpperCase() || 'VE';
+  };
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -108,8 +187,14 @@ const ProfileScreen = () => {
         style={styles.header}
       >
         <View style={styles.headerContent}>
-          <Ionicons name="person-circle" size={60} color="#FFFFFF" style={styles.headerIcon} />
-          <View>
+          <Avatar.Text 
+            size={70} 
+            label={getInitials()} 
+            style={styles.avatar}
+            labelStyle={styles.avatarLabel}
+            color="#FFFFFF"
+          />
+          <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>My Profile</Text>
             <Text style={styles.tagline}>Manage your veteran information</Text>
           </View>
@@ -237,6 +322,39 @@ const ProfileScreen = () => {
           </View>
         </View>
 
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="shield-checkmark-outline" size={24} color="#DC2626" />
+            <Text style={styles.sectionTitle}>Security</Text>
+          </View>
+
+          <View style={styles.card}>
+            {biometricAvailable ? (
+              <View style={styles.biometricRow}>
+                <View style={styles.biometricInfo}>
+                  <Text style={styles.biometricTitle}>{biometricType} Login</Text>
+                  <Text style={styles.biometricSubtitle}>
+                    Use {biometricType.toLowerCase()} to quickly sign in
+                  </Text>
+                </View>
+                <Switch
+                  value={biometricEnabled}
+                  onValueChange={toggleBiometric}
+                  trackColor={{ false: '#2A2A2A', true: '#DC2626' }}
+                  thumbColor={biometricEnabled ? '#FFFFFF' : '#999999'}
+                />
+              </View>
+            ) : (
+              <View style={styles.biometricUnavailable}>
+                <Ionicons name="alert-circle-outline" size={24} color="#999999" />
+                <Text style={styles.biometricUnavailableText}>
+                  Biometric authentication is not available on this device
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+
         <View style={styles.saveButtonContainer}>
           <Button
             mode="contained"
@@ -279,8 +397,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  headerIcon: {
+  avatar: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     marginRight: 15,
+  },
+  avatarLabel: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  headerTextContainer: {
+    flex: 1,
   },
   headerTitle: {
     fontSize: 32,
@@ -411,6 +537,37 @@ const styles = StyleSheet.create({
   saveButtonLabel: {
     fontSize: 17,
     fontWeight: '700',
+  },
+  biometricRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 5,
+  },
+  biometricInfo: {
+    flex: 1,
+    marginRight: 15,
+  },
+  biometricTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  biometricSubtitle: {
+    fontSize: 13,
+    color: '#999999',
+  },
+  biometricUnavailable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+  },
+  biometricUnavailableText: {
+    fontSize: 14,
+    color: '#999999',
+    marginLeft: 10,
+    flex: 1,
   },
 });
 
