@@ -4,7 +4,7 @@ import { Text, Card, Button } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
-const FamilyBaseScreen = () => {
+const FamilyBaseScreen = ({ navigation }) => {
   const familyResources = [
     {
       title: 'Education Scholarships',
@@ -86,12 +86,12 @@ const FamilyBaseScreen = () => {
                 </View>
                 <Button
                   mode="contained"
-                  onPress={() => console.log('Learn more:', resource.title)}
+                  onPress={() => navigation.navigate('DispatchMain')}
                   style={styles.learnMoreButton}
                   buttonColor={resource.color}
                   compact
                 >
-                  Learn More
+                  View Resources
                 </Button>
               </Card.Content>
             </Card>
