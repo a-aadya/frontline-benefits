@@ -38,7 +38,18 @@ const LockerScreen = () => {
   const addEntry = async () => {
     try {
       const token = currentUser?.token;
-      if (!token) return;
+      if (!token) {
+        Alert.alert('Sign In Required', 'Please sign in to save locker entries');
+        return;
+      }
+
+      // Validate that at least one field is filled
+      if (!newEntry.entryType && !newEntry.exposure && !newEntry.notes) {
+        Alert.alert('Validation Error', 'Please fill in at least one field');
+        return;
+      }
+
+      console.log('Saving locker entry:', { ...newEntry, token: '***' });
 
       const response = await fetch(`${apiUrl}/api/locker`, {
         method: 'POST',
@@ -50,14 +61,19 @@ const LockerScreen = () => {
       });
 
       if (response.ok) {
+        console.log('✅ Locker entry saved successfully');
         Alert.alert('Success', 'Entry saved to your locker');
         setNewEntry({ date: new Date().toISOString().split('T')[0], entryType: '', exposure: '', notes: '' });
         setShowAddForm(false);
         loadEntries();
+      } else {
+        const error = await response.json();
+        console.error('Failed to save entry:', error);
+        Alert.alert('Error', error.error || 'Failed to save entry');
       }
     } catch (error) {
       console.error('Error adding entry:', error);
-      Alert.alert('Error', 'Failed to save entry');
+      Alert.alert('Error', 'Failed to save entry. Please try again.');
     }
   };
 

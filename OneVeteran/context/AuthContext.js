@@ -39,10 +39,13 @@ export const AuthProvider = ({ children }) => {
 
         if (response.ok) {
           const data = await response.json();
-          setCurrentUser(data.user);
+          // Include the token in the user object
+          setCurrentUser({ ...data.user, token });
+          console.log('✅ User authenticated with token');
         } else {
           // Token invalid, clear it
           await AsyncStorage.removeItem('authToken');
+          console.log('❌ Invalid token, cleared');
         }
       }
     } catch (error) {
@@ -55,7 +58,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (user, token) => {
     try {
       await AsyncStorage.setItem('authToken', token);
-      setCurrentUser(user);
+      // Include the token in the user object
+      setCurrentUser({ ...user, token });
+      console.log('✅ User logged in with token');
     } catch (error) {
       console.error('Error saving auth token:', error);
       throw error;
