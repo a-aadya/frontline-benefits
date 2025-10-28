@@ -23,6 +23,7 @@ const DispatchScreen = ({ navigation, route }) => {
     console.log('DispatchScreen route params:', route?.params);
     if (route?.params?.category) {
       console.log('Setting category to:', route.params.category);
+      alert(`Category received: ${route.params.category}`);
       setSelectedCategory(route.params.category);
     } else {
       // Reset to 'all' if no category param
