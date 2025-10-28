@@ -18,14 +18,14 @@ const FamilyBaseScreen = ({ navigation }) => {
       description: 'Line of duty death benefits and survivor assistance programs',
       icon: 'heart',
       color: '#EF4444',
-      category: 'Financial',
+      category: 'FamilySupport',
     },
     {
       title: 'Childcare Assistance',
       description: 'Subsidized childcare and after-school programs for first responder families',
       icon: 'people',
       color: '#10B981',
-      category: 'Financial',
+      category: 'FamilySupport',
     },
     {
       title: 'Family Counseling',

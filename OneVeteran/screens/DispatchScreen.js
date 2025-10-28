@@ -12,7 +12,7 @@ const DispatchScreen = ({ navigation, route }) => {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  const categories = ['all', 'Financial', 'MentalHealth', 'Medical', 'Training', 'Housing', 'Legal'];
+  const categories = ['all', 'Financial', 'FamilySupport', 'MentalHealth', 'Medical', 'Training', 'Housing', 'Legal'];
 
   useEffect(() => {
     loadProfileAndResources();
@@ -20,10 +20,7 @@ const DispatchScreen = ({ navigation, route }) => {
 
   useEffect(() => {
     // Update category if passed via navigation params
-    console.log('DispatchScreen route params:', route?.params);
     if (route?.params?.category) {
-      console.log('Setting category to:', route.params.category);
-      alert(`Category received: ${route.params.category}`);
       setSelectedCategory(route.params.category);
     } else {
       // Reset to 'all' if no category param
