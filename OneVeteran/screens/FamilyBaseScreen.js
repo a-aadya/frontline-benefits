@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Card } from 'react-native-paper';
+import { Text, Card, Button } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -84,6 +84,15 @@ const FamilyBaseScreen = () => {
                     <Text style={styles.resourceDescription}>{resource.description}</Text>
                   </View>
                 </View>
+                <Button
+                  mode="contained"
+                  onPress={() => console.log('Learn more:', resource.title)}
+                  style={styles.learnMoreButton}
+                  buttonColor={resource.color}
+                  compact
+                >
+                  Learn More
+                </Button>
               </Card.Content>
             </Card>
           ))}
@@ -191,6 +200,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#CCCCCC',
     lineHeight: 20,
+  },
+  learnMoreButton: {
+    marginTop: 12,
   },
   infoCard: {
     flexDirection: 'row',
