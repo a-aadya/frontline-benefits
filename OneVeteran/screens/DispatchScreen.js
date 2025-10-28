@@ -5,18 +5,25 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 
-const DispatchScreen = ({ navigation }) => {
+const DispatchScreen = ({ navigation, route }) => {
   const { currentUser, apiUrl } = useAuth();
   const [resources, setResources] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState(route?.params?.category || 'all');
 
   const categories = ['all', 'Financial', 'MentalHealth', 'Medical', 'Training', 'Housing', 'Legal'];
 
   useEffect(() => {
     loadProfileAndResources();
   }, []);
+
+  useEffect(() => {
+    // Update category if passed via navigation params
+    if (route?.params?.category) {
+      setSelectedCategory(route.params.category);
+    }
+  }, [route?.params?.category]);
 
   const loadProfileAndResources = async () => {
     try {
@@ -82,6 +89,48 @@ const DispatchScreen = ({ navigation }) => {
     return resource.category === selectedCategory;
   });
 
+  const handleStartRunCard = async (resourceId) => {
+    try {
+      const token = currentUser?.token;
+      if (!token) {
+        alert('Please sign in to create a run card');
+        return;
+      }
+
+      // Default steps for a new run card
+      const defaultSteps = [
+        { id: 1, text: 'Review eligibility requirements', status: 'todo' },
+        { id: 2, text: 'Gather required documents', status: 'todo' },
+        { id: 3, text: 'Complete application', status: 'todo' },
+        { id: 4, text: 'Submit application', status: 'todo' },
+        { id: 5, text: 'Follow up on status', status: 'todo' },
+      ];
+
+      const response = await fetch(`${apiUrl}/api/runcards`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          resourceId,
+          steps: defaultSteps,
+        }),
+      });
+
+      if (response.ok) {
+        alert('Run card created successfully!');
+        navigation.navigate('RunCards');
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to create run card');
+      }
+    } catch (error) {
+      console.error('Error creating run card:', error);
+      alert('Failed to create run card');
+    }
+  };
+
   const renderResourceCard = ({ item }) => (
     <Card style={styles.resourceCard}>
       <Card.Content>
@@ -113,7 +162,7 @@ const DispatchScreen = ({ navigation }) => {
           mode="contained"
           style={styles.startButton}
           buttonColor="#DC2626"
-          onPress={() => navigation.navigate('RunCards', { resourceId: item.id })}
+          onPress={() => handleStartRunCard(item.id)}
         >
           Start Run Card
         </Button>

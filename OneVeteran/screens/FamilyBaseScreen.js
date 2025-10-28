@@ -11,36 +11,42 @@ const FamilyBaseScreen = ({ navigation }) => {
       description: 'Scholarships for spouses and children of veterans and first responders',
       icon: 'school',
       color: '#3B82F6',
+      category: 'Financial',
     },
     {
       title: 'LODD Support',
       description: 'Line of duty death benefits and survivor assistance programs',
       icon: 'heart',
       color: '#EF4444',
+      category: 'Financial',
     },
     {
       title: 'Childcare Assistance',
       description: 'Subsidized childcare and after-school programs for first responder families',
       icon: 'people',
       color: '#10B981',
+      category: 'Financial',
     },
     {
       title: 'Family Counseling',
       description: 'Mental health support for families dealing with trauma and stress',
       icon: 'chatbubbles',
       color: '#8B5CF6',
+      category: 'MentalHealth',
     },
     {
       title: 'Emergency Financial Aid',
       description: 'Rapid assistance for families facing hardship after injury or disaster',
       icon: 'cash',
       color: '#F59E0B',
+      category: 'Financial',
     },
     {
       title: 'Housing Assistance',
       description: 'Special programs for veterans and first responder families',
       icon: 'home',
       color: '#06B6D4',
+      category: 'Housing',
     },
   ];
 
@@ -86,7 +92,7 @@ const FamilyBaseScreen = ({ navigation }) => {
                 </View>
                 <Button
                   mode="contained"
-                  onPress={() => navigation.navigate('DispatchMain')}
+                  onPress={() => navigation.navigate('DispatchMain', { category: resource.category })}
                   style={styles.learnMoreButton}
                   buttonColor={resource.color}
                   compact
