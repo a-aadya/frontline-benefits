@@ -92,7 +92,10 @@ const FamilyBaseScreen = ({ navigation }) => {
                 </View>
                 <Button
                   mode="contained"
-                  onPress={() => navigation.navigate('DispatchMain', { category: resource.category })}
+                  onPress={() => {
+                    console.log('Navigating to DispatchMain with category:', resource.category);
+                    navigation.navigate('DispatchMain', { category: resource.category });
+                  }}
                   style={styles.learnMoreButton}
                   buttonColor={resource.color}
                   compact

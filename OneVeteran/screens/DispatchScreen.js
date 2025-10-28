@@ -20,7 +20,9 @@ const DispatchScreen = ({ navigation, route }) => {
 
   useEffect(() => {
     // Update category if passed via navigation params
+    console.log('DispatchScreen route params:', route?.params);
     if (route?.params?.category) {
+      console.log('Setting category to:', route.params.category);
       setSelectedCategory(route.params.category);
     }
   }, [route?.params?.category]);
