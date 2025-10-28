@@ -78,33 +78,36 @@ const FamilyBaseScreen = ({ navigation }) => {
 
           <Text style={styles.sectionTitle}>Family Resources</Text>
 
-          {familyResources.map((resource, index) => (
-            <Card key={index} style={styles.resourceCard}>
-              <Card.Content>
-                <View style={styles.cardContent}>
-                  <View style={[styles.iconCircle, { backgroundColor: resource.color + '20' }]}>
-                    <Ionicons name={resource.icon} size={28} color={resource.color} />
+          {familyResources.map((resource, index) => {
+            const categoryToPass = resource.category;
+            return (
+              <Card key={index} style={styles.resourceCard}>
+                <Card.Content>
+                  <View style={styles.cardContent}>
+                    <View style={[styles.iconCircle, { backgroundColor: resource.color + '20' }]}>
+                      <Ionicons name={resource.icon} size={28} color={resource.color} />
+                    </View>
+                    <View style={styles.textContent}>
+                      <Text style={styles.resourceTitle}>{resource.title}</Text>
+                      <Text style={styles.resourceDescription}>{resource.description}</Text>
+                    </View>
                   </View>
-                  <View style={styles.textContent}>
-                    <Text style={styles.resourceTitle}>{resource.title}</Text>
-                    <Text style={styles.resourceDescription}>{resource.description}</Text>
-                  </View>
-                </View>
-                <Button
-                  mode="contained"
-                  onPress={() => {
-                    console.log('Navigating to DispatchMain with category:', resource.category);
-                    navigation.navigate('DispatchMain', { category: resource.category });
-                  }}
-                  style={styles.learnMoreButton}
-                  buttonColor={resource.color}
-                  compact
-                >
-                  View Resources
-                </Button>
-              </Card.Content>
-            </Card>
-          ))}
+                  <Button
+                    mode="contained"
+                    onPress={() => {
+                      console.log(`Clicked: ${resource.title}, Category: ${categoryToPass}`);
+                      navigation.navigate('DispatchMain', { category: categoryToPass });
+                    }}
+                    style={styles.learnMoreButton}
+                    buttonColor={resource.color}
+                    compact
+                  >
+                    View Resources
+                  </Button>
+                </Card.Content>
+              </Card>
+            );
+          })}
 
           <View style={styles.infoCard}>
             <Ionicons name="information-circle" size={20} color="#999999" />
