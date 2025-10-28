@@ -124,6 +124,16 @@ function DispatchStack() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="Beacon"
+        component={BeaconScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Locker"
+        component={LockerScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="RunCards"
         component={RunCardsScreen}
         options={{ headerShown: false }}
@@ -144,14 +154,14 @@ function MainTabs() {
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
 
-          if (route.name === 'Dispatch') {
+          if (route.name === 'Find') {
+            iconName = focused ? 'search' : 'search-outline';
+          } else if (route.name === 'Dispatch') {
             iconName = focused ? 'apps' : 'apps-outline';
-          } else if (route.name === 'Beacon') {
-            iconName = focused ? 'shield-checkmark' : 'shield-checkmark-outline';
+          } else if (route.name === 'Map') {
+            iconName = focused ? 'map' : 'map-outline';
           } else if (route.name === 'Benefits') {
             iconName = focused ? 'gift' : 'gift-outline';
-          } else if (route.name === 'Locker') {
-            iconName = focused ? 'lock-closed' : 'lock-closed-outline';
           } else if (route.name === 'Community') {
             iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
           } else if (route.name === 'Profile') {
@@ -183,24 +193,24 @@ function MainTabs() {
       })}
     >
       <Tab.Screen
+        name="Find"
+        component={ResourcesStack}
+        options={{ headerShown: false, title: 'Find' }}
+      />
+      <Tab.Screen
         name="Dispatch"
         component={DispatchStack}
         options={{ headerShown: false, title: 'Dispatch' }}
       />
       <Tab.Screen
-        name="Beacon"
-        component={BeaconScreen}
-        options={{ headerShown: false, title: 'Beacon' }}
+        name="Map"
+        component={MapScreen}
+        options={{ title: 'Map View' }}
       />
       <Tab.Screen
         name="Benefits"
         component={BenefitsScreen}
         options={{ title: 'Benefits' }}
-      />
-      <Tab.Screen
-        name="Locker"
-        component={LockerScreen}
-        options={{ headerShown: false, title: 'Locker' }}
       />
       <Tab.Screen
         name="Community"

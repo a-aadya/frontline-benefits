@@ -26,33 +26,41 @@ const DispatchScreen = ({ navigation }) => {
       if (!token) return;
 
       // Load profile
-      const profileResponse = await fetch(`${apiUrl}/api/profile`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const profileData = await profileResponse.json();
-      const userProfile = profileData.profile;
-      setProfile(userProfile);
+      let userProfile = null;
+      try {
+        const profileResponse = await fetch(`${apiUrl}/api/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const profileData = await profileResponse.json();
+        userProfile = profileData.profile;
+        setProfile(userProfile);
+      } catch (error) {
+        console.log('No profile yet, showing all resources');
+      }
 
       // Build query parameters from profile for personalized resources
       const params = new URLSearchParams();
       
-      if (userProfile?.responderRoles && userProfile.responderRoles.length > 0) {
-        userProfile.responderRoles.forEach(role => params.append('roles', role));
-      }
-      
-      if (userProfile?.responderState) {
-        params.append('states', userProfile.responderState);
-      }
-      
-      if (userProfile?.hasFamilyEligibility === true) {
-        params.append('familyEligible', 'true');
-      }
-      
-      if (userProfile?.branch) {
-        params.append('veteranEligible', 'true');
+      // Only add filters if profile exists and has data
+      if (userProfile) {
+        if (userProfile.responderRoles && userProfile.responderRoles.length > 0) {
+          userProfile.responderRoles.forEach(role => params.append('roles', role));
+        }
+        
+        if (userProfile.responderState) {
+          params.append('states', userProfile.responderState);
+        }
+        
+        if (userProfile.hasFamilyEligibility === true) {
+          params.append('familyEligible', 'true');
+        }
+        
+        if (userProfile.branch) {
+          params.append('veteranEligible', 'true');
+        }
       }
 
-      // Load resources with filters
+      // Load resources with filters (or all resources if no filters)
       const resourcesResponse = await fetch(`${apiUrl}/api/resources?${params.toString()}`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -126,6 +134,37 @@ const DispatchScreen = ({ navigation }) => {
           <Ionicons name="notifications-outline" size={28} color="#FFFFFF" />
         </View>
       </LinearGradient>
+
+      <View style={styles.quickAccessRow}>
+        <TouchableOpacity 
+          style={styles.quickAccessCard}
+          onPress={() => navigation.navigate('Beacon')}
+        >
+          <Ionicons name="shield-checkmark" size={24} color="#DC2626" />
+          <Text style={styles.quickAccessText}>Beacon</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={styles.quickAccessCard}
+          onPress={() => navigation.navigate('Locker')}
+        >
+          <Ionicons name="lock-closed" size={24} color="#DC2626" />
+          <Text style={styles.quickAccessText}>Locker</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={styles.quickAccessCard}
+          onPress={() => navigation.navigate('RunCards')}
+        >
+          <Ionicons name="list" size={24} color="#DC2626" />
+          <Text style={styles.quickAccessText}>Run Cards</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={styles.quickAccessCard}
+          onPress={() => navigation.navigate('FamilyBase')}
+        >
+          <Ionicons name="people-circle" size={24} color="#DC2626" />
+          <Text style={styles.quickAccessText}>Family</Text>
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.filtersContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll}>
@@ -212,6 +251,28 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 14,
     color: '#E5E5E5',
+  },
+  quickAccessRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    gap: 12,
+  },
+  quickAccessCard: {
+    flex: 1,
+    backgroundColor: '#0D0D0D',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#1A1A1A',
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  quickAccessText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
   },
   filtersContainer: {
     paddingVertical: 15,
