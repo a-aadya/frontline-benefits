@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Alert, TouchableOpacity, Switch } from 'react-native';
-import { Text, TextInput, Button, Avatar } from 'react-native-paper';
+import { Text, TextInput, Button, Avatar, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,11 +9,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ProfileScreen = () => {
   const { currentUser, apiUrl } = useAuth();
+  
+  // Veteran fields
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
   const [yearsOfService, setYearsOfService] = useState('');
   const [serviceType, setServiceType] = useState('');
+  
+  // First Responder fields
+  const [responderRoles, setResponderRoles] = useState([]);
+  const [responderState, setResponderState] = useState('');
+  const [responderAgency, setResponderAgency] = useState('');
+  const [isVolunteer, setIsVolunteer] = useState(false);
+  const [responderYears, setResponderYears] = useState('');
+  const [hasFamilyEligibility, setHasFamilyEligibility] = useState(false);
+  
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
@@ -27,6 +38,17 @@ const ProfileScreen = () => {
     { label: 'Marines', icon: 'fitness' },
     { label: 'Coast Guard', icon: 'boat' },
     { label: 'Space Force', icon: 'rocket' },
+  ];
+
+  const responderRoleOptions = [
+    { label: 'Firefighter', icon: 'flame' },
+    { label: 'EMT', icon: 'medical' },
+    { label: 'Paramedic', icon: 'medkit' },
+    { label: 'Law Enforcement', icon: 'shield-checkmark' },
+    { label: 'Dispatcher/911', icon: 'call' },
+    { label: 'Corrections', icon: 'lock-closed' },
+    { label: 'SAR', icon: 'search' },
+    { label: 'Volunteer Dept', icon: 'people' },
   ];
 
   const genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
@@ -86,7 +108,6 @@ const ProfileScreen = () => {
           Alert.alert('Failed', `${biometricType} authentication failed`);
         }
       } else {
-        // Clear all biometric-related data when disabling
         await AsyncStorage.setItem('biometricEnabled', 'false');
         await AsyncStorage.removeItem('savedEmail');
         setBiometricEnabled(false);
@@ -121,6 +142,13 @@ const ProfileScreen = () => {
         setGender(data.profile.gender || '');
         setYearsOfService(data.profile.yearsOfService ? String(data.profile.yearsOfService) : '');
         setServiceType(data.profile.serviceType || '');
+        
+        setResponderRoles(data.profile.responderRoles || []);
+        setResponderState(data.profile.responderState || '');
+        setResponderAgency(data.profile.responderAgency || '');
+        setIsVolunteer(data.profile.isVolunteer || false);
+        setResponderYears(data.profile.responderYears ? String(data.profile.responderYears) : '');
+        setHasFamilyEligibility(data.profile.hasFamilyEligibility || false);
       }
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -151,6 +179,12 @@ const ProfileScreen = () => {
           gender: gender || null,
           yearsOfService: yearsOfService ? parseInt(yearsOfService) : null,
           serviceType: serviceType || null,
+          responderRoles: responderRoles.length > 0 ? responderRoles : null,
+          responderState: responderState.trim() || null,
+          responderAgency: responderAgency.trim() || null,
+          isVolunteer: isVolunteer,
+          responderYears: responderYears ? parseInt(responderYears) : null,
+          hasFamilyEligibility: hasFamilyEligibility,
         }),
       });
 
@@ -178,6 +212,14 @@ const ProfileScreen = () => {
     return currentUser?.email?.substring(0, 2).toUpperCase() || 'VE';
   };
 
+  const toggleResponderRole = (role) => {
+    if (responderRoles.includes(role)) {
+      setResponderRoles(responderRoles.filter(r => r !== role));
+    } else {
+      setResponderRoles([...responderRoles, role]);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -196,7 +238,7 @@ const ProfileScreen = () => {
           />
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>My Profile</Text>
-            <Text style={styles.tagline}>Manage your veteran information</Text>
+            <Text style={styles.tagline}>Veteran & First Responder</Text>
           </View>
         </View>
       </LinearGradient>
@@ -317,6 +359,120 @@ const ProfileScreen = () => {
                 activeOutlineColor="#DC2626"
                 textColor="#FFFFFF"
                 theme={{ colors: { background: '#1A1A1A' } }}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="pulse-outline" size={24} color="#DC2626" />
+            <Text style={styles.sectionTitle}>First Responder</Text>
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Role(s) - Select all that apply</Text>
+              <View style={styles.chipContainer}>
+                {responderRoleOptions.map((option) => (
+                  <Chip
+                    key={option.label}
+                    selected={responderRoles.includes(option.label)}
+                    onPress={() => toggleResponderRole(option.label)}
+                    style={[
+                      styles.chip,
+                      responderRoles.includes(option.label) && styles.chipSelected
+                    ]}
+                    textStyle={[
+                      styles.chipText,
+                      responderRoles.includes(option.label) && styles.chipTextSelected
+                    ]}
+                    icon={() => (
+                      <Ionicons
+                        name={option.icon}
+                        size={16}
+                        color={responderRoles.includes(option.label) ? '#FFFFFF' : '#999999'}
+                      />
+                    )}
+                  >
+                    {option.label}
+                  </Chip>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>State</Text>
+              <TextInput
+                value={responderState}
+                onChangeText={setResponderState}
+                mode="outlined"
+                placeholder="e.g., TX, CA, NY"
+                placeholderTextColor="#666666"
+                style={styles.textInput}
+                outlineColor="#2A2A2A"
+                activeOutlineColor="#DC2626"
+                textColor="#FFFFFF"
+                theme={{ colors: { background: '#1A1A1A' } }}
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Agency (Optional)</Text>
+              <TextInput
+                value={responderAgency}
+                onChangeText={setResponderAgency}
+                mode="outlined"
+                placeholder="Department or agency name"
+                placeholderTextColor="#666666"
+                style={styles.textInput}
+                outlineColor="#2A2A2A"
+                activeOutlineColor="#DC2626"
+                textColor="#FFFFFF"
+                theme={{ colors: { background: '#1A1A1A' } }}
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Years as First Responder</Text>
+              <TextInput
+                value={responderYears}
+                onChangeText={setResponderYears}
+                mode="outlined"
+                keyboardType="numeric"
+                placeholder="Enter years"
+                placeholderTextColor="#666666"
+                style={styles.textInput}
+                outlineColor="#2A2A2A"
+                activeOutlineColor="#DC2626"
+                textColor="#FFFFFF"
+                theme={{ colors: { background: '#1A1A1A' } }}
+              />
+            </View>
+
+            <View style={styles.toggleRow}>
+              <View style={styles.toggleInfo}>
+                <Text style={styles.toggleTitle}>Volunteer Status</Text>
+                <Text style={styles.toggleSubtitle}>Are you a volunteer responder?</Text>
+              </View>
+              <Switch
+                value={isVolunteer}
+                onValueChange={setIsVolunteer}
+                trackColor={{ false: '#2A2A2A', true: '#DC2626' }}
+                thumbColor={isVolunteer ? '#FFFFFF' : '#999999'}
+              />
+            </View>
+
+            <View style={styles.toggleRow}>
+              <View style={styles.toggleInfo}>
+                <Text style={styles.toggleTitle}>Family Eligibility</Text>
+                <Text style={styles.toggleSubtitle}>Include family benefits and resources</Text>
+              </View>
+              <Switch
+                value={hasFamilyEligibility}
+                onValueChange={setHasFamilyEligibility}
+                trackColor={{ false: '#2A2A2A', true: '#DC2626' }}
+                thumbColor={hasFamilyEligibility ? '#FFFFFF' : '#999999'}
               />
             </View>
           </View>
@@ -517,6 +673,51 @@ const styles = StyleSheet.create({
   },
   serviceButtonTextActive: {
     color: '#FFFFFF',
+  },
+  chipContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  chip: {
+    backgroundColor: '#1A1A1A',
+    borderColor: '#2A2A2A',
+    borderWidth: 2,
+  },
+  chipSelected: {
+    backgroundColor: '#DC2626',
+    borderColor: '#DC2626',
+  },
+  chipText: {
+    color: '#999999',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  chipTextSelected: {
+    color: '#FFFFFF',
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#1A1A1A',
+    marginTop: 10,
+  },
+  toggleInfo: {
+    flex: 1,
+    marginRight: 15,
+  },
+  toggleTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  toggleSubtitle: {
+    fontSize: 13,
+    color: '#999999',
   },
   saveButtonContainer: {
     paddingHorizontal: 20,

@@ -183,7 +183,11 @@ app.post('/api/profile', async (req, res) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    const { name, age, gender, yearsOfService, serviceType } = req.body;
+    const { 
+      name, age, gender, yearsOfService, serviceType,
+      responderRoles, responderState, responderAgency, 
+      isVolunteer, responderYears, hasFamilyEligibility 
+    } = req.body;
 
     console.log('👤 Profile update request:', { userId: decoded.userId, name });
 
@@ -198,7 +202,13 @@ app.post('/api/profile', async (req, res) => {
         age,
         gender,
         yearsOfService,
-        serviceType
+        serviceType,
+        responderRoles,
+        responderState,
+        responderAgency,
+        isVolunteer,
+        responderYears,
+        hasFamilyEligibility
       });
       console.log('✅ Profile updated:', decoded.userId);
     } else {
@@ -209,7 +219,13 @@ app.post('/api/profile', async (req, res) => {
         age,
         gender,
         yearsOfService,
-        serviceType
+        serviceType,
+        responderRoles,
+        responderState,
+        responderAgency,
+        isVolunteer,
+        responderYears,
+        hasFamilyEligibility
       });
       console.log('✅ Profile created:', decoded.userId);
     }
@@ -222,6 +238,193 @@ app.post('/api/profile', async (req, res) => {
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
     res.status(500).json({ error: 'An error occurred while saving profile' });
+  }
+});
+
+// Resources endpoints
+app.get('/api/resources', async (req, res) => {
+  try {
+    const { roles, states, familyEligible, category, veteranEligible } = req.query;
+    
+    // Convert query parameters to arrays (Express gives us string or array)
+    const rolesArray = roles ? (Array.isArray(roles) ? roles : [roles]) : undefined;
+    const statesArray = states ? (Array.isArray(states) ? states : [states]) : undefined;
+    
+    const resources = await storage.searchResources({
+      roles: rolesArray,
+      states: statesArray,
+      familyEligible: familyEligible === 'true',
+      category,
+      veteranEligible: veteranEligible === 'true'
+    });
+
+    res.json({ resources });
+  } catch (error) {
+    console.error('Search resources error:', error);
+    res.status(500).json({ error: 'An error occurred while searching resources' });
+  }
+});
+
+app.get('/api/resources/:id', async (req, res) => {
+  try {
+    const resource = await storage.getResourceById(parseInt(req.params.id));
+    
+    if (!resource) {
+      return res.status(404).json({ error: 'Resource not found' });
+    }
+
+    res.json({ resource });
+  } catch (error) {
+    console.error('Get resource error:', error);
+    res.status(500).json({ error: 'An error occurred while fetching resource' });
+  }
+});
+
+// Run Cards endpoints
+app.get('/api/runcards', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const runCards = await storage.getRunCardsByUserId(decoded.userId);
+
+    res.json({ runCards });
+  } catch (error) {
+    console.error('Get run cards error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while fetching run cards' });
+  }
+});
+
+app.post('/api/runcards', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { resourceId, steps } = req.body;
+
+    const runCard = await storage.createRunCard({
+      userId: decoded.userId,
+      resourceId,
+      steps
+    });
+
+    res.status(201).json({ runCard });
+  } catch (error) {
+    console.error('Create run card error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while creating run card' });
+  }
+});
+
+app.patch('/api/runcards/:id', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { status, steps } = req.body;
+
+    const runCard = await storage.updateRunCard(parseInt(req.params.id), {
+      status,
+      steps
+    });
+
+    res.json({ runCard });
+  } catch (error) {
+    console.error('Update run card error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while updating run card' });
+  }
+});
+
+// Locker endpoints
+app.get('/api/locker', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const entries = await storage.getLockerEntriesByUserId(decoded.userId);
+
+    res.json({ entries });
+  } catch (error) {
+    console.error('Get locker entries error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while fetching locker entries' });
+  }
+});
+
+app.post('/api/locker', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const { date, entryType, exposure, notes, photoPath } = req.body;
+
+    const entry = await storage.createLockerEntry({
+      userId: decoded.userId,
+      date: new Date(date),
+      entryType,
+      exposure,
+      notes,
+      photoPath
+    });
+
+    res.status(201).json({ entry });
+  } catch (error) {
+    console.error('Create locker entry error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while creating locker entry' });
+  }
+});
+
+app.delete('/api/locker/:id', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    await storage.deleteLockerEntry(parseInt(req.params.id), decoded.userId);
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Delete locker entry error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while deleting locker entry' });
   }
 });
 

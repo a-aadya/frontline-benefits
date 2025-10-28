@@ -1,0 +1,332 @@
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList } from 'react-native';
+import { Text, Card, Chip, Button } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '../context/AuthContext';
+import { Ionicons } from '@expo/vector-icons';
+
+const DispatchScreen = ({ navigation }) => {
+  const { currentUser, apiUrl } = useAuth();
+  const [resources, setResources] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const categories = ['all', 'Financial', 'MentalHealth', 'Medical', 'Training', 'Housing', 'Legal'];
+
+  useEffect(() => {
+    loadProfileAndResources();
+  }, []);
+
+  const loadProfileAndResources = async () => {
+    try {
+      setLoading(true);
+      const token = currentUser?.token;
+
+      if (!token) return;
+
+      // Load profile
+      const profileResponse = await fetch(`${apiUrl}/api/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const profileData = await profileResponse.json();
+      const userProfile = profileData.profile;
+      setProfile(userProfile);
+
+      // Build query parameters from profile for personalized resources
+      const params = new URLSearchParams();
+      
+      if (userProfile?.responderRoles && userProfile.responderRoles.length > 0) {
+        userProfile.responderRoles.forEach(role => params.append('roles', role));
+      }
+      
+      if (userProfile?.responderState) {
+        params.append('states', userProfile.responderState);
+      }
+      
+      if (userProfile?.hasFamilyEligibility === true) {
+        params.append('familyEligible', 'true');
+      }
+      
+      if (userProfile?.branch) {
+        params.append('veteranEligible', 'true');
+      }
+
+      // Load resources with filters
+      const resourcesResponse = await fetch(`${apiUrl}/api/resources?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const resourcesData = await resourcesResponse.json();
+      setResources(resourcesData.resources || []);
+
+    } catch (error) {
+      console.error('Error loading dispatch:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredResources = resources.filter(resource => {
+    if (selectedCategory === 'all') return true;
+    return resource.category === selectedCategory;
+  });
+
+  const renderResourceCard = ({ item }) => (
+    <Card style={styles.resourceCard}>
+      <Card.Content>
+        <View style={styles.cardHeader}>
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryText}>{item.category}</Text>
+          </View>
+          {item.deadline && (
+            <View style={styles.urgencyBadge}>
+              <Ionicons name="time-outline" size={14} color="#DC2626" />
+              <Text style={styles.urgencyText}>{item.deadline}</Text>
+            </View>
+          )}
+        </View>
+
+        <Text style={styles.resourceTitle}>{item.title}</Text>
+        <Text style={styles.resourceSummary}>{item.summary}</Text>
+
+        {item.eligibleStates && (
+          <View style={styles.eligibilityRow}>
+            <Ionicons name="location-outline" size={16} color="#999999" />
+            <Text style={styles.eligibilityText}>
+              {item.eligibleStates.join(', ')}
+            </Text>
+          </View>
+        )}
+
+        <Button
+          mode="contained"
+          style={styles.startButton}
+          buttonColor="#DC2626"
+          onPress={() => navigation.navigate('RunCards', { resourceId: item.id })}
+        >
+          Start Run Card
+        </Button>
+      </Card.Content>
+    </Card>
+  );
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#001F3F', '#7f1d1d']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
+        <View style={styles.headerContent}>
+          <View>
+            <Text style={styles.headerTitle}>Dispatch</Text>
+            <Text style={styles.tagline}>Resources personalized for you</Text>
+          </View>
+          <Ionicons name="notifications-outline" size={28} color="#FFFFFF" />
+        </View>
+      </LinearGradient>
+
+      <View style={styles.filtersContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll}>
+          {categories.map((cat) => (
+            <Chip
+              key={cat}
+              selected={selectedCategory === cat}
+              onPress={() => setSelectedCategory(cat)}
+              style={[
+                styles.filterChip,
+                selectedCategory === cat && styles.filterChipSelected
+              ]}
+              textStyle={[
+                styles.filterChipText,
+                selectedCategory === cat && styles.filterChipTextSelected
+              ]}
+            >
+              {cat}
+            </Chip>
+          ))}
+        </ScrollView>
+      </View>
+
+      {profile && (
+        <View style={styles.profileChips}>
+          {profile.responderRoles && profile.responderRoles.length > 0 && (
+            <Chip icon={() => <Ionicons name="pulse" size={14} color="#FFFFFF" />} style={styles.activeChip} textStyle={styles.activeChipText}>
+              {profile.responderRoles[0]}
+            </Chip>
+          )}
+          {profile.responderState && (
+            <Chip icon={() => <Ionicons name="location" size={14} color="#FFFFFF" />} style={styles.activeChip} textStyle={styles.activeChipText}>
+              {profile.responderState}
+            </Chip>
+          )}
+          {profile.hasFamilyEligibility && (
+            <Chip icon={() => <Ionicons name="people" size={14} color="#FFFFFF" />} style={styles.activeChip} textStyle={styles.activeChipText}>
+              Family
+            </Chip>
+          )}
+        </View>
+      )}
+
+      <FlatList
+        data={filteredResources}
+        renderItem={renderResourceCard}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContainer}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyState}>
+            <Ionicons name="search-outline" size={60} color="#666666" />
+            <Text style={styles.emptyText}>No resources found</Text>
+            <Text style={styles.emptySubtext}>Check back soon for new opportunities</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  header: {
+    paddingTop: 30,
+    paddingBottom: 25,
+    paddingHorizontal: 25,
+    borderBottomLeftRadius: 35,
+    borderBottomRightRadius: 35,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 5,
+  },
+  tagline: {
+    fontSize: 14,
+    color: '#E5E5E5',
+  },
+  filtersContainer: {
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1A1A1A',
+  },
+  filtersScroll: {
+    paddingHorizontal: 20,
+  },
+  filterChip: {
+    marginRight: 10,
+    backgroundColor: '#1A1A1A',
+    borderColor: '#2A2A2A',
+    borderWidth: 1,
+  },
+  filterChipSelected: {
+    backgroundColor: '#DC2626',
+  },
+  filterChipText: {
+    color: '#999999',
+  },
+  filterChipTextSelected: {
+    color: '#FFFFFF',
+  },
+  profileChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    gap: 8,
+  },
+  activeChip: {
+    backgroundColor: '#DC2626',
+  },
+  activeChipText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+  },
+  listContainer: {
+    padding: 20,
+  },
+  resourceCard: {
+    backgroundColor: '#0D0D0D',
+    marginBottom: 15,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#1A1A1A',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  categoryBadge: {
+    backgroundColor: '#1A1A1A',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  categoryText: {
+    color: '#DC2626',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  urgencyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  urgencyText: {
+    color: '#DC2626',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  resourceTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  resourceSummary: {
+    fontSize: 14,
+    color: '#CCCCCC',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  eligibilityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+    gap: 6,
+  },
+  eligibilityText: {
+    color: '#999999',
+    fontSize: 12,
+  },
+  startButton: {
+    borderRadius: 12,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#CCCCCC',
+    marginTop: 20,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#666666',
+    marginTop: 8,
+  },
+});
+
+export default DispatchScreen;

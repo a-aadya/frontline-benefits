@@ -17,6 +17,11 @@ import BookmarksScreen from './screens/BookmarksScreen';
 import BenefitsScreen from './screens/BenefitsScreen';
 import CommunityScreen from './screens/CommunityScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import DispatchScreen from './screens/DispatchScreen';
+import BeaconScreen from './screens/BeaconScreen';
+import LockerScreen from './screens/LockerScreen';
+import RunCardsScreen from './screens/RunCardsScreen';
+import FamilyBaseScreen from './screens/FamilyBaseScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -100,6 +105,38 @@ function ResourcesStack() {
   );
 }
 
+function DispatchStack() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#0F172A',
+        },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <Stack.Screen
+        name="DispatchMain"
+        component={DispatchScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="RunCards"
+        component={RunCardsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="FamilyBase"
+        component={FamilyBaseScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+}
+
 function MainTabs() {
   return (
     <Tab.Navigator
@@ -107,16 +144,16 @@ function MainTabs() {
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
 
-          if (route.name === 'Find') {
-            iconName = focused ? 'search' : 'search-outline';
+          if (route.name === 'Dispatch') {
+            iconName = focused ? 'apps' : 'apps-outline';
+          } else if (route.name === 'Beacon') {
+            iconName = focused ? 'shield-checkmark' : 'shield-checkmark-outline';
           } else if (route.name === 'Benefits') {
             iconName = focused ? 'gift' : 'gift-outline';
+          } else if (route.name === 'Locker') {
+            iconName = focused ? 'lock-closed' : 'lock-closed-outline';
           } else if (route.name === 'Community') {
             iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
-          } else if (route.name === 'Map') {
-            iconName = focused ? 'map' : 'map-outline';
-          } else if (route.name === 'Saved') {
-            iconName = focused ? 'bookmark' : 'bookmark-outline';
           } else if (route.name === 'Profile') {
             iconName = focused ? 'person' : 'person-outline';
           }
@@ -146,9 +183,14 @@ function MainTabs() {
       })}
     >
       <Tab.Screen
-        name="Find"
-        component={ResourcesStack}
-        options={{ headerShown: false, title: 'Find Resources' }}
+        name="Dispatch"
+        component={DispatchStack}
+        options={{ headerShown: false, title: 'Dispatch' }}
+      />
+      <Tab.Screen
+        name="Beacon"
+        component={BeaconScreen}
+        options={{ headerShown: false, title: 'Beacon' }}
       />
       <Tab.Screen
         name="Benefits"
@@ -156,19 +198,14 @@ function MainTabs() {
         options={{ title: 'Benefits' }}
       />
       <Tab.Screen
+        name="Locker"
+        component={LockerScreen}
+        options={{ headerShown: false, title: 'Locker' }}
+      />
+      <Tab.Screen
         name="Community"
         component={CommunityScreen}
         options={{ title: 'Community' }}
-      />
-      <Tab.Screen
-        name="Map"
-        component={MapScreen}
-        options={{ title: 'Map View' }}
-      />
-      <Tab.Screen
-        name="Saved"
-        component={BookmarksScreen}
-        options={{ title: 'Saved' }}
       />
       <Tab.Screen
         name="Profile"
