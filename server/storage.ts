@@ -101,12 +101,12 @@ export async function searchResources(filters: {
   
   // Filter by roles
   if (filters.roles && filters.roles.length > 0) {
-    conditions.push(drizzleSql`${resources.roles} && ${filters.roles}`);
+    conditions.push(drizzleSql`${resources.responderRoles} && ${filters.roles}`);
   }
   
-  // Filter by states
+  // Filter by states (null eligibleStates means nationwide - no filter needed)
   if (filters.states && filters.states.length > 0) {
-    conditions.push(drizzleSql`${resources.states} && ${filters.states}`);
+    conditions.push(drizzleSql`(${resources.eligibleStates} IS NULL OR ${resources.eligibleStates} && ${filters.states})`);
   }
   
   // Filter by family eligibility
