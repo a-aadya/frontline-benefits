@@ -10,7 +10,7 @@ const DispatchScreen = ({ navigation, route }) => {
   const [resources, setResources] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState(route?.params?.category || 'all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
 
   const categories = ['all', 'Financial', 'MentalHealth', 'Medical', 'Training', 'Housing', 'Legal'];
 
@@ -24,8 +24,11 @@ const DispatchScreen = ({ navigation, route }) => {
     if (route?.params?.category) {
       console.log('Setting category to:', route.params.category);
       setSelectedCategory(route.params.category);
+    } else {
+      // Reset to 'all' if no category param
+      setSelectedCategory('all');
     }
-  }, [route?.params?.category]);
+  }, [route?.params]);
 
   const loadProfileAndResources = async () => {
     try {
