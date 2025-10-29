@@ -3,9 +3,10 @@ import { View, FlatList, StyleSheet, KeyboardAvoidingView, Platform } from 'reac
 import { Title, Text, TextInput, Button, Card, Avatar, IconButton, Surface, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../context/AuthContext';
 
 const CommunityScreen = () => {
-  const [currentUser, setCurrentUser] = useState(null);
+  const { currentUser } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [likedMessages, setLikedMessages] = useState([]);
@@ -57,21 +58,9 @@ const CommunityScreen = () => {
   ];
 
   useEffect(() => {
-    loadCurrentUser();
     loadMessages();
     loadLikes();
   }, []);
-
-  const loadCurrentUser = async () => {
-    try {
-      const userData = await AsyncStorage.getItem('currentUser');
-      if (userData) {
-        setCurrentUser(JSON.parse(userData));
-      }
-    } catch (error) {
-      console.error('Error loading user:', error);
-    }
-  };
 
   const loadMessages = async () => {
     try {
