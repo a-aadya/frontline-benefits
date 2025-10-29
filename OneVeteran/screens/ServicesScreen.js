@@ -331,12 +331,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#0F172A',
+    color: '#FFFFFF',
     marginBottom: 8,
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#FFFFFF',
     marginBottom: 20,
   },
   categoriesGrid: {
@@ -346,14 +346,14 @@ const styles = StyleSheet.create({
   },
   categoryCard: {
     width: '48%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#001F3F',
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#1A3A5A',
   },
   categoryCardSelected: {
     borderColor: '#DC2626',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#001F3F',
   },
   categoryContent: {
     paddingVertical: 16,
@@ -371,15 +371,15 @@ const styles = StyleSheet.create({
   categoryLabel: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#334155',
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   categoryLabelSelected: {
-    color: '#DC2626',
+    color: '#FFFFFF',
   },
   categoryDescription: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#E0E0E0',
     lineHeight: 16,
   },
   summaryCard: {
