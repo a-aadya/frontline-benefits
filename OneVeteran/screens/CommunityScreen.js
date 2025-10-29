@@ -6,10 +6,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../context/AuthContext';
 
 const CommunityScreen = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, apiUrl } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [likedMessages, setLikedMessages] = useState([]);
+  const [replies, setReplies] = useState({});
+  const [replyText, setReplyText] = useState({});
+  const [showReplyForm, setShowReplyForm] = useState({});
+  const [loadingReplies, setLoadingReplies] = useState({});
 
   // Sample community posts for MVP (in production, these would come from backend)
   const sampleMessages = [
@@ -138,42 +142,175 @@ const CommunityScreen = () => {
     return username.substring(0, 2).toUpperCase();
   };
 
-  const renderMessage = ({ item }) => (
-    <Card style={[styles.messageCard, item.isUserPost && styles.userMessageCard]} elevation={2}>
-      <Card.Content>
-        <View style={styles.messageHeader}>
-          <View style={styles.userInfo}>
-            <Avatar.Text 
-              size={40} 
-              label={getInitials(item.username)}
-              style={styles.avatar}
-            />
-            <View style={styles.userDetails}>
-              <Text style={styles.username}>
-                {item.username}
-                {item.isUserPost && <Text style={styles.youBadge}> (You)</Text>}
-              </Text>
-              <Text style={styles.timestamp}>{item.timestamp}</Text>
+  const fetchReplies = async (postId) => {
+    try {
+      setLoadingReplies(prev => ({ ...prev, [postId]: true }));
+      const response = await fetch(`${apiUrl}/api/posts/${postId}/replies`);
+      const data = await response.json();
+      setReplies(prev => ({ ...prev, [postId]: data.replies || [] }));
+    } catch (error) {
+      console.error('Error fetching replies:', error);
+    } finally {
+      setLoadingReplies(prev => ({ ...prev, [postId]: false }));
+    }
+  };
+
+  const handleReply = async (postId) => {
+    const content = replyText[postId];
+    if (!content || !content.trim()) {
+      return;
+    }
+
+    if (!currentUser || !currentUser.token) {
+      alert('Please log in to reply');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiUrl}/api/posts/${postId}/replies`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${currentUser.token}`,
+        },
+        body: JSON.stringify({ content: content.trim() }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setReplies(prev => ({
+          ...prev,
+          [postId]: [...(prev[postId] || []), data.reply]
+        }));
+        setReplyText(prev => ({ ...prev, [postId]: '' }));
+        setShowReplyForm(prev => ({ ...prev, [postId]: false }));
+      } else {
+        alert('Failed to post reply');
+      }
+    } catch (error) {
+      console.error('Error posting reply:', error);
+      alert('Failed to post reply');
+    }
+  };
+
+  const toggleReplyForm = (postId) => {
+    setShowReplyForm(prev => ({ ...prev, [postId]: !prev[postId] }));
+    if (!replies[postId]) {
+      fetchReplies(postId);
+    }
+  };
+
+  const renderMessage = ({ item }) => {
+    const postReplies = replies[item.id] || [];
+    const hasReplies = postReplies.length > 0;
+    
+    return (
+      <Card style={[styles.messageCard, item.isUserPost && styles.userMessageCard]} elevation={2}>
+        <Card.Content>
+          <View style={styles.messageHeader}>
+            <View style={styles.userInfo}>
+              <Avatar.Text 
+                size={40} 
+                label={getInitials(item.username)}
+                style={styles.avatar}
+              />
+              <View style={styles.userDetails}>
+                <Text style={styles.username}>
+                  {item.username}
+                  {item.isUserPost && <Text style={styles.youBadge}> (You)</Text>}
+                </Text>
+                <Text style={styles.timestamp}>{item.timestamp}</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        <Text style={styles.messageText}>{item.message}</Text>
+          <Text style={styles.messageText}>{item.message}</Text>
 
-        <View style={styles.messageFooter}>
-          <IconButton
-            icon={likedMessages.includes(item.id) ? 'heart' : 'heart-outline'}
-            iconColor={likedMessages.includes(item.id) ? '#DC2626' : '#64748B'}
-            size={20}
-            onPress={() => handleLike(item.id)}
-          />
-          <Text style={styles.likesCount}>
-            {item.likes + (likedMessages.includes(item.id) && !item.isUserPost ? 1 : 0)}
-          </Text>
-        </View>
-      </Card.Content>
-    </Card>
-  );
+          <View style={styles.messageFooter}>
+            <IconButton
+              icon={likedMessages.includes(item.id) ? 'heart' : 'heart-outline'}
+              iconColor={likedMessages.includes(item.id) ? '#DC2626' : '#64748B'}
+              size={20}
+              onPress={() => handleLike(item.id)}
+            />
+            <Text style={styles.likesCount}>
+              {item.likes + (likedMessages.includes(item.id) && !item.isUserPost ? 1 : 0)}
+            </Text>
+            
+            <IconButton
+              icon="comment-outline"
+              iconColor="#64748B"
+              size={20}
+              onPress={() => toggleReplyForm(item.id)}
+            />
+            {hasReplies && (
+              <Text style={styles.replyCount}>{postReplies.length}</Text>
+            )}
+          </View>
+
+          {/* Replies Section */}
+          {hasReplies && (
+            <View style={styles.repliesContainer}>
+              {postReplies.map((reply) => (
+                <View key={reply.id} style={styles.replyCard}>
+                  <View style={styles.replyHeader}>
+                    <Avatar.Text 
+                      size={28} 
+                      label={getInitials(reply.username)}
+                      style={styles.replyAvatar}
+                    />
+                    <View style={styles.replyUserDetails}>
+                      <Text style={styles.replyUsername}>{reply.username}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.replyText}>{reply.content}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* Reply Form */}
+          {showReplyForm[item.id] && (
+            <View style={styles.replyFormContainer}>
+              <TextInput
+                value={replyText[item.id] || ''}
+                onChangeText={(text) => setReplyText(prev => ({ ...prev, [item.id]: text }))}
+                placeholder="Write a reply..."
+                mode="outlined"
+                multiline
+                numberOfLines={2}
+                style={styles.replyInput}
+                outlineColor="#333"
+                activeOutlineColor="#DC2626"
+                textColor="#FFFFFF"
+                placeholderTextColor="#666"
+                theme={{ colors: { onSurfaceVariant: '#999' } }}
+              />
+              <View style={styles.replyActions}>
+                <Button
+                  mode="text"
+                  onPress={() => setShowReplyForm(prev => ({ ...prev, [item.id]: false }))}
+                  textColor="#999"
+                  compact
+                >
+                  Cancel
+                </Button>
+                <Button
+                  mode="contained"
+                  onPress={() => handleReply(item.id)}
+                  style={styles.replyButton}
+                  disabled={!replyText[item.id]?.trim()}
+                  compact
+                >
+                  Reply
+                </Button>
+              </View>
+            </View>
+          )}
+        </Card.Content>
+      </Card>
+    );
+  };
 
   return (
     <KeyboardAvoidingView 
@@ -396,6 +533,65 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     marginLeft: -8,
+  },
+  replyCount: {
+    fontSize: 14,
+    color: '#999',
+    marginLeft: -8,
+  },
+  repliesContainer: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#2A2A2A',
+  },
+  replyCard: {
+    backgroundColor: '#0D0D0D',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    borderLeftWidth: 2,
+    borderLeftColor: '#333',
+  },
+  replyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  replyAvatar: {
+    backgroundColor: '#333',
+    marginRight: 8,
+  },
+  replyUserDetails: {
+    flex: 1,
+  },
+  replyUsername: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#CCC',
+  },
+  replyText: {
+    fontSize: 13,
+    color: '#AAA',
+    lineHeight: 18,
+  },
+  replyFormContainer: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#2A2A2A',
+  },
+  replyInput: {
+    backgroundColor: '#0A0A0A',
+    marginBottom: 8,
+  },
+  replyActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
+  replyButton: {
+    backgroundColor: '#DC2626',
   },
   inputContainer: {
     padding: 16,
