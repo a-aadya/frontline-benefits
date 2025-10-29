@@ -1,0 +1,475 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, RefreshControl, Image } from 'react-native';
+import { Card, Title, Button, Surface, ActivityIndicator } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
+
+const BlogScreen = () => {
+  const { currentUser, apiUrl } = useAuth();
+  const [posts, setPosts] = useState([]);
+  const [newPostContent, setNewPostContent] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [nextCursor, setNextCursor] = useState(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadPosts();
+    }
+  }, [currentUser]);
+
+  const loadPosts = async (cursor = null) => {
+    if (!currentUser?.token) return;
+    
+    try {
+      setLoading(true);
+      const url = cursor 
+        ? `${apiUrl}/api/blog/posts?cursor=${cursor}&limit=20`
+        : `${apiUrl}/api/blog/posts?limit=20`;
+      
+      const response = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        if (cursor) {
+          setPosts([...posts, ...data.posts]);
+        } else {
+          setPosts(data.posts);
+        }
+        setNextCursor(data.nextCursor);
+      } else {
+        console.error('Error loading posts:', data);
+      }
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadPosts();
+  };
+
+  const handleCreatePost = async () => {
+    if (!newPostContent.trim()) {
+      Alert.alert('Error', 'Please enter some content for your post');
+      return;
+    }
+
+    if (newPostContent.length > 1000) {
+      Alert.alert('Error', 'Post content must be 1000 characters or less');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiUrl}/api/blog/posts`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          content: newPostContent
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setNewPostContent('');
+        loadPosts();
+        Alert.alert('Success', 'Post created successfully!');
+      } else {
+        Alert.alert('Error', data.message || 'Failed to create post');
+      }
+    } catch (error) {
+      console.error('Error creating post:', error);
+      Alert.alert('Error', 'Failed to create post. Please try again.');
+    }
+  };
+
+  const handleLike = async (postId) => {
+    try {
+      const response = await fetch(`${apiUrl}/api/blog/posts/${postId}/like`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setPosts(posts.map(post => 
+          post.id === postId 
+            ? { ...post, likesCount: data.likesCount, liked: data.liked }
+            : post
+        ));
+      }
+    } catch (error) {
+      console.error('Error liking post:', error);
+    }
+  };
+
+  const handleUnlike = async (postId) => {
+    try {
+      const response = await fetch(`${apiUrl}/api/blog/posts/${postId}/like`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setPosts(posts.map(post => 
+          post.id === postId 
+            ? { ...post, likesCount: data.likesCount, liked: data.liked }
+            : post
+        ));
+      }
+    } catch (error) {
+      console.error('Error unliking post:', error);
+    }
+  };
+
+  const handleDeletePost = async (postId) => {
+    Alert.alert(
+      'Delete Post',
+      'Are you sure you want to delete this post?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const response = await fetch(`${apiUrl}/api/blog/posts/${postId}`, {
+                method: 'DELETE',
+                headers: {
+                  'Authorization': `Bearer ${currentUser.token}`
+                }
+              });
+
+              if (response.ok) {
+                setPosts(posts.filter(post => post.id !== postId));
+                Alert.alert('Success', 'Post deleted successfully');
+              } else {
+                const data = await response.json();
+                Alert.alert('Error', data.message || 'Failed to delete post');
+              }
+            } catch (error) {
+              console.error('Error deleting post:', error);
+              Alert.alert('Error', 'Failed to delete post');
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  if (!currentUser) {
+    return (
+      <View style={styles.container}>
+        <LinearGradient
+          colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
+        >
+          <Title style={styles.headerTitle}>Community Blog</Title>
+          <Text style={styles.tagline}>Connect with veterans and first responders</Text>
+        </LinearGradient>
+        <View style={styles.loginPrompt}>
+          <Ionicons name="lock-closed" size={60} color="#DC2626" />
+          <Text style={styles.loginPromptText}>Please log in to view and create blog posts</Text>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#001F3F', '#0F172A', '#450a0a', '#7f1d1d']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
+        <Title style={styles.headerTitle}>Community Blog</Title>
+        <Text style={styles.tagline}>Share your experiences and connect</Text>
+      </LinearGradient>
+
+      <ScrollView 
+        style={styles.scrollView}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <Surface style={styles.createPostCard} elevation={2}>
+          <Text style={styles.createPostTitle}>Create a Post</Text>
+          <TextInput
+            style={styles.postInput}
+            placeholder="Share your thoughts... (max 1000 characters)"
+            placeholderTextColor="#94A3B8"
+            value={newPostContent}
+            onChangeText={setNewPostContent}
+            multiline
+            maxLength={1000}
+          />
+          <View style={styles.createPostFooter}>
+            <Text style={styles.charCount}>{newPostContent.length}/1000</Text>
+            <Button 
+              mode="contained" 
+              onPress={handleCreatePost}
+              style={styles.postButton}
+              labelStyle={styles.postButtonLabel}
+            >
+              Post
+            </Button>
+          </View>
+        </Surface>
+
+        {loading && !refreshing ? (
+          <ActivityIndicator size="large" color="#DC2626" style={styles.loader} />
+        ) : (
+          <>
+            {posts.map((post) => (
+              <Card key={post.id} style={styles.postCard}>
+                <Card.Content>
+                  <View style={styles.postHeader}>
+                    <View style={styles.userInfo}>
+                      <Ionicons name="person-circle" size={40} color="#0F172A" />
+                      <View style={styles.userDetails}>
+                        <Text style={styles.username}>{post.username}</Text>
+                        <Text style={styles.timestamp}>
+                          {new Date(post.createdAt).toLocaleString()}
+                        </Text>
+                      </View>
+                    </View>
+                    {currentUser.id === post.userId && (
+                      <TouchableOpacity onPress={() => handleDeletePost(post.id)}>
+                        <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                  
+                  <Text style={styles.postContent}>{post.content}</Text>
+                  
+                  {post.imageUrls && post.imageUrls.length > 0 && (
+                    <View style={styles.imagesContainer}>
+                      {post.imageUrls.map((url, index) => (
+                        <Image 
+                          key={index} 
+                          source={{ uri: url }} 
+                          style={styles.postImage}
+                        />
+                      ))}
+                    </View>
+                  )}
+
+                  <View style={styles.postActions}>
+                    <TouchableOpacity 
+                      style={styles.actionButton}
+                      onPress={() => post.liked ? handleUnlike(post.id) : handleLike(post.id)}
+                    >
+                      <Ionicons 
+                        name={post.liked ? "heart" : "heart-outline"} 
+                        size={22} 
+                        color={post.liked ? "#DC2626" : "#64748B"} 
+                      />
+                      <Text style={[styles.actionText, post.liked && styles.actionTextActive]}>
+                        {post.likesCount}
+                      </Text>
+                    </TouchableOpacity>
+                    
+                    <View style={styles.actionButton}>
+                      <Ionicons name="chatbubble-outline" size={22} color="#64748B" />
+                      <Text style={styles.actionText}>{post.commentsCount}</Text>
+                    </View>
+                  </View>
+                </Card.Content>
+              </Card>
+            ))}
+
+            {nextCursor && !loading && (
+              <Button 
+                mode="outlined" 
+                onPress={() => loadPosts(nextCursor)}
+                style={styles.loadMoreButton}
+              >
+                Load More
+              </Button>
+            )}
+          </>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 25,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 5,
+  },
+  tagline: {
+    fontSize: 14,
+    color: '#E2E8F0',
+    opacity: 0.9,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  createPostCard: {
+    backgroundColor: '#FFFFFF',
+    margin: 16,
+    padding: 16,
+    borderRadius: 12,
+  },
+  createPostTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0F172A',
+    marginBottom: 12,
+  },
+  postInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 15,
+    color: '#0F172A',
+    minHeight: 100,
+    textAlignVertical: 'top',
+  },
+  createPostFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  charCount: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  postButton: {
+    backgroundColor: '#DC2626',
+  },
+  postButtonLabel: {
+    color: '#FFFFFF',
+  },
+  loader: {
+    marginTop: 40,
+  },
+  postCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 12,
+  },
+  postHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  userDetails: {
+    marginLeft: 12,
+  },
+  username: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+  timestamp: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  postContent: {
+    fontSize: 15,
+    color: '#1E293B',
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  imagesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  postImage: {
+    width: '48%',
+    height: 150,
+    borderRadius: 8,
+    marginRight: '2%',
+    marginBottom: 8,
+  },
+  postActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 24,
+  },
+  actionText: {
+    fontSize: 14,
+    color: '#64748B',
+    marginLeft: 6,
+    fontWeight: '600',
+  },
+  actionTextActive: {
+    color: '#DC2626',
+  },
+  loadMoreButton: {
+    margin: 16,
+    borderColor: '#DC2626',
+  },
+  loginPrompt: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  loginPromptText: {
+    fontSize: 16,
+    color: '#FFFFFF',
+    textAlign: 'center',
+    marginTop: 20,
+  },
+});
+
+export default BlogScreen;
