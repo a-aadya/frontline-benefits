@@ -104,6 +104,7 @@ const InformationScreen = ({ navigation }) => {
                   mode="outlined"
                   outlineColor="#E2E8F0"
                   activeOutlineColor="#0F172A"
+                  textColor="#FFFFFF"
                   left={<TextInput.Icon icon="account" />}
                   placeholder="Enter your name"
                 />
@@ -229,6 +230,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     letterSpacing: 0.5,
+    marginBottom: 8,
   },
   tagline: {
     fontSize: 15,
