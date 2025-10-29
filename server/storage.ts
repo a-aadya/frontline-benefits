@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
-import { users, chatMessages, profiles, resources, runCards, lockerEntries } from '../shared/schema';
+import { users, chatMessages, replies, profiles, resources, runCards, lockerEntries } from '../shared/schema';
 import { eq, and, sql as drizzleSql, inArray } from 'drizzle-orm';
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -43,6 +43,16 @@ export async function getChatMessages(limit: number = 50) {
 export async function createChatMessage(userId: number, message: string) {
   const [msg] = await db.insert(chatMessages).values({ userId, message }).returning();
   return msg;
+}
+
+// Reply operations
+export async function getRepliesForPost(postId: number) {
+  return await db.select().from(replies).where(eq(replies.postId, postId)).orderBy(replies.createdAt);
+}
+
+export async function createReply(postId: number, userId: number, content: string) {
+  const [reply] = await db.insert(replies).values({ postId, userId, content }).returning();
+  return reply;
 }
 
 // Profile operations

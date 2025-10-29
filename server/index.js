@@ -428,6 +428,63 @@ app.delete('/api/locker/:id', async (req, res) => {
   }
 });
 
+// Reply endpoints
+app.get('/api/posts/:postId/replies', async (req, res) => {
+  try {
+    const postId = parseInt(req.params.postId);
+    const replies = await storage.getRepliesForPost(postId);
+    
+    // Get user info for each reply
+    const repliesWithUsers = await Promise.all(replies.map(async (reply) => {
+      const user = await storage.getUserById(reply.userId);
+      return {
+        ...reply,
+        username: user?.username || 'Unknown User'
+      };
+    }));
+
+    res.json({ replies: repliesWithUsers });
+  } catch (error) {
+    console.error('Get replies error:', error);
+    res.status(500).json({ error: 'An error occurred while fetching replies' });
+  }
+});
+
+app.post('/api/posts/:postId/replies', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const postId = parseInt(req.params.postId);
+    const { content } = req.body;
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({ error: 'Reply content is required' });
+    }
+
+    const reply = await storage.createReply(postId, decoded.userId, content);
+    
+    // Get user info for the reply
+    const user = await storage.getUserById(decoded.userId);
+    const replyWithUser = {
+      ...reply,
+      username: user?.username || 'Unknown User'
+    };
+
+    res.status(201).json({ reply: replyWithUser });
+  } catch (error) {
+    console.error('Create reply error:', error);
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    res.status(500).json({ error: 'An error occurred while creating reply' });
+  }
+});
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 OneVeteran API server running on port ${PORT}`);
 });
