@@ -1,10 +1,11 @@
-import { pgTable, serial, integer, varchar, text, timestamp, boolean, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, serial, integer, varchar, text, timestamp, boolean, jsonb, unique, sql } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   username: varchar('username', { length: 50 }).notNull().unique(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  role: varchar('role', { length: 50 }).notNull().default('veteran'), // veteran, first_responder, admin
   veteranId: varchar('veteran_id', { length: 20 }).unique(),
   firstName: varchar('first_name', { length: 100 }),
   lastName: varchar('last_name', { length: 100 }),
@@ -89,4 +90,47 @@ export const lockerEntries = pgTable('locker_entries', {
   notes: text('notes'),
   photoPath: varchar('photo_path', { length: 500 }), // Local device path
   createdAt: timestamp('created_at').defaultNow()
+});
+
+// Blog/Community Platform Tables
+export const blogPosts = pgTable('blog_posts', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  content: varchar('content', { length: 1000 }).notNull(),
+  imageUrls: jsonb('image_urls').$type<string[]>().default([]), // Up to 4 images
+  status: varchar('status', { length: 20 }).notNull().default('active'), // active, hidden
+  likesCount: integer('likes_count').notNull().default(0),
+  commentsCount: integer('comments_count').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow()
+});
+
+export const blogComments = pgTable('blog_comments', {
+  id: serial('id').primaryKey(),
+  postId: integer('post_id').references(() => blogPosts.id, { onDelete: 'cascade' }).notNull(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  content: varchar('content', { length: 500 }).notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('active'), // active, hidden
+  createdAt: timestamp('created_at').defaultNow()
+});
+
+export const blogLikes = pgTable('blog_likes', {
+  id: serial('id').primaryKey(),
+  postId: integer('post_id').references(() => blogPosts.id, { onDelete: 'cascade' }).notNull(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  createdAt: timestamp('created_at').defaultNow()
+}, (table) => ({
+  uniquePostUser: unique().on(table.postId, table.userId)
+}));
+
+export const blogReports = pgTable('blog_reports', {
+  id: serial('id').primaryKey(),
+  reporterUserId: integer('reporter_user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  contentType: varchar('content_type', { length: 20 }).notNull(), // post, comment
+  contentId: integer('content_id').notNull(),
+  reason: text('reason').notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('pending'), // pending, reviewed, dismissed
+  createdAt: timestamp('created_at').defaultNow(),
+  reviewedAt: timestamp('reviewed_at'),
+  reviewedBy: integer('reviewed_by').references(() => users.id)
 });

@@ -1,0 +1,465 @@
+openapi: 3.0.0
+info:
+  title: OneVeteran Community Blog API
+  version: 1.0.0
+  description: Secure REST API for OneVeteran's community blog platform with JWT authentication, role-based access, image uploads, likes, comments, and moderation.
+
+servers:
+  - url: http://localhost:3001/api/blog
+    description: Development server
+  - url: https://your-production-domain.com/api/blog
+    description: Production server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Content is required
+
+    BlogPost:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 42
+        username:
+          type: string
+          example: MarineVet82
+        content:
+          type: string
+          maxLength: 1000
+          example: Just wanted to share my experience...
+        imageUrls:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          example: [https://example.com/image1.jpg]
+        status:
+          type: string
+          enum: [active, hidden]
+          example: active
+        likesCount:
+          type: integer
+          example: 45
+        commentsCount:
+          type: integer
+          example: 12
+        viewerHasLiked:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        content:
+          type: string
+          maxLength: 500
+        status:
+          type: string
+          enum: [active, hidden]
+        createdAt:
+          type: string
+          format: date-time
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        reporterUserId:
+          type: integer
+        contentType:
+          type: string
+          enum: [post, comment]
+        contentId:
+          type: integer
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [pending, reviewed, dismissed]
+        createdAt:
+          type: string
+          format: date-time
+
+    PresignedUpload:
+      type: object
+      properties:
+        uploadUrl:
+          type: string
+          description: URL to POST the file to
+        fileUrl:
+          type: string
+          description: Final URL to reference in post
+        objectKey:
+          type: string
+          description: Storage key for the upload
+        method:
+          type: string
+          example: POST
+
+paths:
+  /posts:
+    get:
+      summary: List blog posts
+      description: Retrieve paginated list of blog posts
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: integer
+            description: ID to paginate from
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BlogPost'
+                  nextCursor:
+                    type: integer
+                    nullable: true
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a blog post
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  maxLength: 1000
+                imageUrls:
+                  type: array
+                  items:
+                    type: string
+                  maxItems: 4
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogPost'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+
+  /posts/{postId}:
+    get:
+      summary: Get a single post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogPost'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete a post
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Post deleted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Post not found
+
+  /posts/{postId}/like:
+    post:
+      summary: Like a post (idempotent)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  likesCount:
+                    type: integer
+                  viewerHasLiked:
+                    type: boolean
+                    example: true
+
+    delete:
+      summary: Unlike a post (idempotent)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  likesCount:
+                    type: integer
+                  viewerHasLiked:
+                    type: boolean
+                    example: false
+
+  /posts/{postId}/comments:
+    get:
+      summary: List comments for a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+                  nextCursor:
+                    type: integer
+                    nullable: true
+
+    post:
+      summary: Create a comment
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  maxLength: 500
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized
+
+  /comments/{commentId}:
+    delete:
+      summary: Delete a comment
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Comment deleted
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Comment not found
+
+  /reports:
+    post:
+      summary: Report content for moderation
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contentType
+                - contentId
+                - reason
+              properties:
+                contentType:
+                  type: string
+                  enum: [post, comment]
+                contentId:
+                  type: integer
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized
+
+  /uploads/presigned:
+    post:
+      summary: Get pre-signed upload URL
+      description: Returns URLs for direct file upload
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - filename
+                - contentType
+              properties:
+                filename:
+                  type: string
+                  example: photo.jpg
+                contentType:
+                  type: string
+                  example: image/jpeg
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresignedUpload'
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthorized

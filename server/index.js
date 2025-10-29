@@ -14,6 +14,19 @@ app.use(express.json());
 // Import storage functions
 const storage = require('./storage');
 
+// Import blog routes and middleware
+const blogRoutes = require('./blog-routes');
+const { requireAuth, optionalAuth } = require('./blog-auth-middleware');
+
+// Mount blog API with authentication middleware
+app.use('/api/blog', (req, res, next) => {
+  // Apply optional auth to GET endpoints, required auth to others
+  if (req.method === 'GET' && !req.path.startsWith('/reports')) {
+    return optionalAuth(req, res, next);
+  }
+  requireAuth(req, res, next);
+}, blogRoutes);
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'OneVeteran API is running' });
