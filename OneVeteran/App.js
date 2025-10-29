@@ -17,6 +17,7 @@ import BookmarksScreen from './screens/BookmarksScreen';
 import BenefitsScreen from './screens/BenefitsScreen';
 import CommunityScreen from './screens/CommunityScreen';
 import BlogScreen from './screens/BlogScreen';
+import ConnectScreen from './screens/ConnectScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import DispatchScreen from './screens/DispatchScreen';
 import BeaconScreen from './screens/BeaconScreen';
@@ -167,6 +168,8 @@ function MainTabs() {
             iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
           } else if (route.name === 'Blog') {
             iconName = focused ? 'newspaper' : 'newspaper-outline';
+          } else if (route.name === 'Connect') {
+            iconName = focused ? 'people' : 'people-outline';
           } else if (route.name === 'Profile') {
             iconName = focused ? 'person' : 'person-outline';
           }
@@ -224,6 +227,11 @@ function MainTabs() {
         name="Blog"
         component={BlogScreen}
         options={{ title: 'Blog', headerShown: false }}
+      />
+      <Tab.Screen
+        name="Connect"
+        component={ConnectScreen}
+        options={{ title: 'Connect', headerShown: false }}
       />
       <Tab.Screen
         name="Profile"

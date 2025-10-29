@@ -3,12 +3,14 @@ import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert,
 import { Card, Title, Button, Surface, ActivityIndicator } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../context/AuthContext';
 
 const BlogScreen = () => {
   const { currentUser, apiUrl } = useAuth();
   const [posts, setPosts] = useState([]);
   const [newPostContent, setNewPostContent] = useState('');
+  const [selectedImages, setSelectedImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
@@ -59,6 +61,28 @@ const BlogScreen = () => {
     loadPosts();
   };
 
+  const pickImage = async () => {
+    if (selectedImages.length >= 4) {
+      Alert.alert('Limit Reached', 'You can only add up to 4 images per post');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setSelectedImages([...selectedImages, result.assets[0].uri]);
+    }
+  };
+
+  const removeImage = (index) => {
+    setSelectedImages(selectedImages.filter((_, i) => i !== index));
+  };
+
   const handleCreatePost = async () => {
     if (!newPostContent.trim()) {
       Alert.alert('Error', 'Please enter some content for your post');
@@ -78,7 +102,8 @@ const BlogScreen = () => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          content: newPostContent
+          content: newPostContent,
+          imageUrls: selectedImages
         })
       });
 
@@ -86,6 +111,7 @@ const BlogScreen = () => {
 
       if (response.ok) {
         setNewPostContent('');
+        setSelectedImages([]);
         loadPosts();
         Alert.alert('Success', 'Post created successfully!');
       } else {
@@ -227,8 +253,31 @@ const BlogScreen = () => {
             multiline
             maxLength={1000}
           />
+          
+          {selectedImages.length > 0 && (
+            <View style={styles.selectedImagesContainer}>
+              {selectedImages.map((uri, index) => (
+                <View key={index} style={styles.imagePreview}>
+                  <Image source={{ uri }} style={styles.previewImage} />
+                  <TouchableOpacity 
+                    style={styles.removeImageButton}
+                    onPress={() => removeImage(index)}
+                  >
+                    <Ionicons name="close-circle" size={24} color="#DC2626" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+
           <View style={styles.createPostFooter}>
-            <Text style={styles.charCount}>{newPostContent.length}/1000</Text>
+            <View style={styles.leftActions}>
+              <TouchableOpacity onPress={pickImage} style={styles.imagePickerButton}>
+                <Ionicons name="image-outline" size={24} color="#0F172A" />
+                <Text style={styles.imageCount}>{selectedImages.length}/4</Text>
+              </TouchableOpacity>
+              <Text style={styles.charCount}>{newPostContent.length}/1000</Text>
+            </View>
             <Button 
               mode="contained" 
               onPress={handleCreatePost}
@@ -365,11 +414,53 @@ const styles = StyleSheet.create({
     minHeight: 100,
     textAlignVertical: 'top',
   },
+  selectedImagesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 12,
+  },
+  imagePreview: {
+    width: 80,
+    height: 80,
+    marginRight: 8,
+    marginBottom: 8,
+    position: 'relative',
+  },
+  previewImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+  },
+  removeImageButton: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+  },
   createPostFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 12,
+  },
+  leftActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  imagePickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
+  },
+  imageCount: {
+    marginLeft: 4,
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '600',
   },
   charCount: {
     fontSize: 12,

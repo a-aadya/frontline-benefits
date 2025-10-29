@@ -8,6 +8,9 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const JWT_SECRET = process.env.SESSION_SECRET || 'your-secret-key-change-in-production';
 
+// Enable trust proxy for rate limiting
+app.set('trust proxy', 1);
+
 app.use(cors());
 app.use(express.json());
 
@@ -16,6 +19,7 @@ const storage = require('./storage');
 
 // Import blog routes and middleware
 const blogRoutes = require('./blog-routes');
+const connectRoutes = require('./connect-routes');
 const { requireAuth, optionalAuth } = require('./blog-auth-middleware');
 
 // Mount blog API with authentication middleware
@@ -26,6 +30,9 @@ app.use('/api/blog', (req, res, next) => {
   }
   requireAuth(req, res, next);
 }, blogRoutes);
+
+// Mount connect API with authentication
+app.use('/api/connect', requireAuth, connectRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
