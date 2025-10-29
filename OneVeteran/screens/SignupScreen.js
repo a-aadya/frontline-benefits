@@ -86,7 +86,7 @@ const SignupScreen = ({ navigation }) => {
       // Login using context with user data and token
       await login(data.user, data.token);
       
-      alert('Account created successfully! Welcome to OneVeteran.');
+      alert('Account created successfully! Welcome to FrontLine Benefits.');
 
     } catch (error) {
       console.error('Signup error:', error);
@@ -114,8 +114,8 @@ const SignupScreen = ({ navigation }) => {
               resizeMode="contain"
             />
           </View>
-          <Title style={styles.title}>Join OneVeteran</Title>
-          <Text style={styles.subtitle}>Create your account to access veteran resources</Text>
+          <Title style={styles.title}>Join FrontLine Benefits</Title>
+          <Text style={styles.subtitle}>Create your account to access veteran & first responder resources</Text>
         </LinearGradient>
 
         <Card style={styles.card}>

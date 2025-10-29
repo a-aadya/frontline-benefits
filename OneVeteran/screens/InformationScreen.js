@@ -47,8 +47,8 @@ const InformationScreen = ({ navigation }) => {
             />
           </View>
           
-          <Title style={styles.headerTitle}>OneVeteran</Title>
-          <Text style={styles.tagline}>Connecting Veterans to Resources Nationwide</Text>
+          <Title style={styles.headerTitle}>FrontLine Benefits</Title>
+          <Text style={styles.tagline}>Connecting Veterans & First Responders to Resources Nationwide</Text>
           
           <Surface style={styles.statsRow} elevation={4}>
             <View style={styles.statBox}>

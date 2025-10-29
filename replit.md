@@ -1,7 +1,7 @@
-# OneVeteran - Comprehensive Resource App for Veterans & First Responders
+# FrontLine Benefits - Comprehensive Resource App for Veterans & First Responders
 
 ## Overview
-OneVeteran is a comprehensive React Native/Expo mobile application to help U.S. military veterans AND first responders (firefighters, EMT, paramedics, law enforcement, dispatchers) find resources, access benefits, and connect with their communities. The app features a dark theme with black (#000000) background and deep blue-to-red gradient headers (#001F3F→#7f1d1d), user authentication with persistent accounts via PostgreSQL backend, dual identity support (users can be Veterans, First Responders, or both), a database of 1,080+ veteran facilities, 200+ benefits, community forum, biometric authentication (Face ID/Fingerprint), and First Responder-specific features.
+FrontLine Benefits is a comprehensive React Native/Expo mobile application to help U.S. military veterans AND first responders (firefighters, EMT, paramedics, law enforcement, dispatchers) find resources, access benefits, and connect with their communities. The app features a dark theme with black (#000000) background and deep blue-to-red gradient headers (#001F3F→#7f1d1d), user authentication with persistent accounts via PostgreSQL backend, dual identity support (users can be Veterans, First Responders, or both), a database of 1,080+ veteran facilities, 200+ benefits, community forum, biometric authentication (Face ID/Fingerprint), and First Responder-specific features.
 
 **App Tagline:** Find help. Faster.
 
