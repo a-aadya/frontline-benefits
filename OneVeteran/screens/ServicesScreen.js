@@ -346,14 +346,14 @@ const styles = StyleSheet.create({
   },
   categoryCard: {
     width: '48%',
-    backgroundColor: '#001F3F',
+    backgroundColor: '#000510',
     borderRadius: 14,
     borderWidth: 2,
     borderColor: '#1A3A5A',
   },
   categoryCardSelected: {
     borderColor: '#DC2626',
-    backgroundColor: '#001F3F',
+    backgroundColor: '#000510',
   },
   categoryContent: {
     paddingVertical: 16,
