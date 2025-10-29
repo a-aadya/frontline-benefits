@@ -63,12 +63,12 @@ async function searchResources(filters) {
   
   // Filter by roles
   if (filters.roles && filters.roles.length > 0) {
-    conditions.push(drizzleSql`${resources.responderRoles} && ${filters.roles}`);
+    conditions.push(drizzleSql`${resources.responderRoles} && ${JSON.stringify(filters.roles)}::jsonb`);
   }
   
   // Filter by states (null eligibleStates means nationwide - no filter needed)
   if (filters.states && filters.states.length > 0) {
-    conditions.push(drizzleSql`(${resources.eligibleStates} IS NULL OR ${resources.eligibleStates} && ${filters.states})`);
+    conditions.push(drizzleSql`(${resources.eligibleStates} IS NULL OR ${resources.eligibleStates} && ${JSON.stringify(filters.states)}::jsonb)`);
   }
   
   // Filter by family eligibility
