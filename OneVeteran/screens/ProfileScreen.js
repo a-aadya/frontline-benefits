@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Alert, TouchableOpacity, Switch } from 'react-native';
-import { Text, TextInput, Button, Avatar, Chip } from 'react-native-paper';
+import { Text, TextInput, Button, Avatar, Chip, Menu } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +30,7 @@ const ProfileScreen = () => {
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [biometricType, setBiometricType] = useState('');
+  const [stateMenuVisible, setStateMenuVisible] = useState(false);
 
   const serviceOptions = [
     { label: 'Army', icon: 'shield' },
@@ -52,6 +53,16 @@ const ProfileScreen = () => {
   ];
 
   const genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
+  
+  const usStates = [
+    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
+    'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky',
+    'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
+    'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico',
+    'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania',
+    'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
+    'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'
+  ];
 
   useEffect(() => {
     loadProfile();
@@ -403,18 +414,43 @@ const ProfileScreen = () => {
 
             <View style={styles.inputContainer}>
               <Text style={styles.label}>State</Text>
-              <TextInput
-                value={responderState}
-                onChangeText={setResponderState}
-                mode="outlined"
-                placeholder="e.g., TX, CA, NY"
-                placeholderTextColor="#666666"
-                style={styles.textInput}
-                outlineColor="#2A2A2A"
-                activeOutlineColor="#DC2626"
-                textColor="#FFFFFF"
-                theme={{ colors: { background: '#1A1A1A' } }}
-              />
+              <Menu
+                visible={stateMenuVisible}
+                onDismiss={() => setStateMenuVisible(false)}
+                anchor={
+                  <TouchableOpacity
+                    onPress={() => setStateMenuVisible(true)}
+                    style={styles.dropdownButton}
+                  >
+                    <Text style={styles.dropdownButtonText}>
+                      {responderState || 'Select your state'}
+                    </Text>
+                    <Ionicons name="chevron-down" size={20} color="#999999" />
+                  </TouchableOpacity>
+                }
+                contentStyle={styles.menuContent}
+              >
+                <ScrollView style={styles.menuScroll}>
+                  {usStates.map((state) => (
+                    <Menu.Item
+                      key={state}
+                      onPress={() => {
+                        setResponderState(state);
+                        setStateMenuVisible(false);
+                      }}
+                      title={state}
+                      titleStyle={[
+                        styles.menuItemText,
+                        responderState === state && styles.menuItemTextSelected
+                      ]}
+                      style={[
+                        styles.menuItem,
+                        responderState === state && styles.menuItemSelected
+                      ]}
+                    />
+                  ))}
+                </ScrollView>
+              </Menu>
             </View>
 
             <View style={styles.inputContainer}>
@@ -769,6 +805,49 @@ const styles = StyleSheet.create({
     color: '#999999',
     marginLeft: 10,
     flex: 1,
+  },
+  dropdownButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#1A1A1A',
+    borderWidth: 2,
+    borderColor: '#2A2A2A',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginTop: 8,
+  },
+  dropdownButtonText: {
+    fontSize: 15,
+    color: '#FFFFFF',
+    flex: 1,
+  },
+  menuContent: {
+    backgroundColor: '#1A1A1A',
+    marginTop: 8,
+    maxHeight: 400,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
+  },
+  menuScroll: {
+    maxHeight: 400,
+  },
+  menuItem: {
+    backgroundColor: '#1A1A1A',
+    borderBottomWidth: 1,
+    borderBottomColor: '#0A0A0A',
+  },
+  menuItemSelected: {
+    backgroundColor: '#2A0A0A',
+  },
+  menuItemText: {
+    color: '#CCCCCC',
+    fontSize: 15,
+  },
+  menuItemTextSelected: {
+    color: '#DC2626',
+    fontWeight: '700',
   },
 });
 
