@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
-    color: '#0F172A',
+    color: '#FFFFFF',
     marginRight: 8,
   },
   searchButton: {
