@@ -6,7 +6,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "db:push": "drizzle-kit push",
     "server": "node server/index.js",
-    "seed:admin": "node server/seed-admin.js"
+    "seed:admin": "node server/seed-admin.js",
+    "build": "cd OneVeteran && npm run build:web",
+    "start:production": "node production-server.js"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +26,7 @@
     "expo-local-authentication": "^17.0.7",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
+    "http-proxy-middleware": "^3.0.5",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.16.3",
     "serve": "^14.2.5"

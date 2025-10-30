@@ -63,4 +63,5 @@ channel = "stable-25_05"
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", '''bash -c 'printf "%s\n\n%s\n" "$0" "$1"' bash "Hello world"''']
+run = ["sh", "-c", "npm run server & npm run start:production"]
+build = ["sh", "-c", "npm run build"]
