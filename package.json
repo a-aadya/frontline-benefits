@@ -8,7 +8,7 @@
     "server": "node server/index.js",
     "seed:admin": "node server/seed-admin.js",
     "build": "cd OneVeteran && npm run build:web",
-    "start:production": "node production-server.js"
+    "start:production": "bash start-production.sh"
   },
   "keywords": [],
   "author": "",
