@@ -60,3 +60,7 @@ externalPort = 3002
 
 [nix]
 channel = "stable-25_05"
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["sh", "-c", "npm run server & cd OneVeteran && npm run build:web && npx serve dist -s -p 5000"]
