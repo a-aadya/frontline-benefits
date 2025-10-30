@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, RefreshControl, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, RefreshControl, Image, Modal } from 'react-native';
 import { Card, Title, Button, Surface, ActivityIndicator } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,10 @@ const BlogScreen = () => {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [showCommentsModal, setShowCommentsModal] = useState(false);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState('');
 
   useEffect(() => {
     if (currentUser) {
@@ -123,10 +127,11 @@ const BlogScreen = () => {
     }
   };
 
-  const handleLike = async (postId) => {
+  const handleToggleLike = async (postId, currentlyLiked) => {
     try {
+      const method = currentlyLiked ? 'DELETE' : 'POST';
       const response = await fetch(`${apiUrl}/api/blog/posts/${postId}/like`, {
-        method: 'POST',
+        method,
         headers: {
           'Authorization': `Bearer ${currentUser.token}`
         }
@@ -137,36 +142,80 @@ const BlogScreen = () => {
       if (response.ok) {
         setPosts(posts.map(post => 
           post.id === postId 
-            ? { ...post, likesCount: data.likesCount, liked: data.liked }
+            ? { ...post, likesCount: data.likesCount, viewerHasLiked: data.viewerHasLiked }
             : post
         ));
+      } else {
+        console.error('Error toggling like:', data);
       }
     } catch (error) {
-      console.error('Error liking post:', error);
+      console.error('Error toggling like:', error);
     }
   };
 
-  const handleUnlike = async (postId) => {
+  const handleViewComments = async (post) => {
+    setSelectedPost(post);
+    setShowCommentsModal(true);
+    await loadComments(post.id);
+  };
+
+  const loadComments = async (postId) => {
     try {
-      const response = await fetch(`${apiUrl}/api/blog/posts/${postId}/like`, {
-        method: 'DELETE',
+      const response = await fetch(`${apiUrl}/api/blog/posts/${postId}/comments`, {
         headers: {
           'Authorization': `Bearer ${currentUser.token}`
         }
       });
 
       const data = await response.json();
-
       if (response.ok) {
-        setPosts(posts.map(post => 
-          post.id === postId 
-            ? { ...post, likesCount: data.likesCount, liked: data.liked }
-            : post
-        ));
+        setComments(data.comments || []);
       }
     } catch (error) {
-      console.error('Error unliking post:', error);
+      console.error('Error loading comments:', error);
     }
+  };
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) {
+      Alert.alert('Error', 'Please enter a comment');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiUrl}/api/blog/posts/${selectedPost.id}/comments`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ content: newComment })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setNewComment('');
+        await loadComments(selectedPost.id);
+        setPosts(posts.map(post => 
+          post.id === selectedPost.id 
+            ? { ...post, commentsCount: post.commentsCount + 1 }
+            : post
+        ));
+      } else {
+        Alert.alert('Error', data.message || 'Failed to add comment');
+      }
+    } catch (error) {
+      console.error('Error adding comment:', error);
+      Alert.alert('Error', 'Failed to add comment');
+    }
+  };
+
+  const handleCloseComments = () => {
+    setShowCommentsModal(false);
+    setSelectedPost(null);
+    setComments([]);
+    setNewComment('');
   };
 
   const handleDeletePost = async (postId) => {
@@ -330,22 +379,25 @@ const BlogScreen = () => {
                   <View style={styles.postActions}>
                     <TouchableOpacity 
                       style={styles.actionButton}
-                      onPress={() => post.liked ? handleUnlike(post.id) : handleLike(post.id)}
+                      onPress={() => handleToggleLike(post.id, post.viewerHasLiked)}
                     >
                       <Ionicons 
-                        name={post.liked ? "heart" : "heart-outline"} 
+                        name={post.viewerHasLiked ? "heart" : "heart-outline"} 
                         size={22} 
-                        color={post.liked ? "#DC2626" : "#64748B"} 
+                        color={post.viewerHasLiked ? "#DC2626" : "#64748B"} 
                       />
-                      <Text style={[styles.actionText, post.liked && styles.actionTextActive]}>
+                      <Text style={[styles.actionText, post.viewerHasLiked && styles.actionTextActive]}>
                         {post.likesCount}
                       </Text>
                     </TouchableOpacity>
                     
-                    <View style={styles.actionButton}>
+                    <TouchableOpacity 
+                      style={styles.actionButton}
+                      onPress={() => handleViewComments(post)}
+                    >
                       <Ionicons name="chatbubble-outline" size={22} color="#64748B" />
                       <Text style={styles.actionText}>{post.commentsCount}</Text>
-                    </View>
+                    </TouchableOpacity>
                   </View>
                 </Card.Content>
               </Card>
@@ -363,6 +415,63 @@ const BlogScreen = () => {
           </>
         )}
       </ScrollView>
+
+      <Modal
+        visible={showCommentsModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={handleCloseComments}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Comments</Text>
+              <TouchableOpacity onPress={handleCloseComments}>
+                <Ionicons name="close" size={28} color="#0F172A" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.commentsScrollView}>
+              {comments.length === 0 ? (
+                <Text style={styles.noCommentsText}>No comments yet. Be the first to comment!</Text>
+              ) : (
+                comments.map((comment) => (
+                  <View key={comment.id} style={styles.commentCard}>
+                    <View style={styles.commentHeader}>
+                      <Ionicons name="person-circle" size={32} color="#0F172A" />
+                      <View style={styles.commentInfo}>
+                        <Text style={styles.commentUsername}>{comment.username}</Text>
+                        <Text style={styles.commentTimestamp}>
+                          {new Date(comment.createdAt).toLocaleString()}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text style={styles.commentContent}>{comment.content}</Text>
+                  </View>
+                ))
+              )}
+            </ScrollView>
+
+            <View style={styles.addCommentSection}>
+              <TextInput
+                style={styles.commentInput}
+                placeholder="Write a comment... (max 500 characters)"
+                placeholderTextColor="#94A3B8"
+                value={newComment}
+                onChangeText={setNewComment}
+                multiline
+                maxLength={500}
+              />
+              <TouchableOpacity 
+                style={styles.sendCommentButton}
+                onPress={handleAddComment}
+              >
+                <Ionicons name="send" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -560,6 +669,99 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
     marginTop: 20,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContainer: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '80%',
+    paddingBottom: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#0F172A',
+  },
+  commentsScrollView: {
+    maxHeight: '60%',
+    paddingHorizontal: 20,
+  },
+  noCommentsText: {
+    textAlign: 'center',
+    color: '#64748B',
+    fontSize: 14,
+    paddingVertical: 40,
+  },
+  commentCard: {
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  commentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  commentInfo: {
+    marginLeft: 12,
+  },
+  commentUsername: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+  commentTimestamp: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  commentContent: {
+    fontSize: 14,
+    color: '#1E293B',
+    lineHeight: 20,
+    marginLeft: 44,
+  },
+  addCommentSection: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+  },
+  commentInput: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 14,
+    color: '#0F172A',
+    maxHeight: 100,
+    marginRight: 12,
+  },
+  sendCommentButton: {
+    backgroundColor: '#DC2626',
+    borderRadius: 8,
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
