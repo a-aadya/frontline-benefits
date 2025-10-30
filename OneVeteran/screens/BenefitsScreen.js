@@ -163,11 +163,10 @@ const BenefitsScreen = () => {
 
         <Searchbar
           placeholder="Search benefits..."
-          placeholderTextColor="#363636
+          placeholderTextColor="#94A3B8"
           onChangeText={setSearchQuery}
           value={searchQuery}
           style={styles.searchBar}
-          iconColor="#FFFFFF"
           inputStyle={styles.searchInput}
           elevation={2}
         />
